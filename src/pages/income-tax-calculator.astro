@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { IncomeTaxCalculator } from '@/components/calculators/IncomeTaxCalculator';
+import FaqSection from '@/components/seo/FaqSection.astro';
+import RelatedTools from '@/components/seo/RelatedTools.astro';
+
+const faqs = [
+  {
+    question: 'What are the New Tax Regime slabs for FY 2026-27 under the Income-tax Act, 2025?',
+    answer:
+      'For FY 2026-27: ₹0–4L Nil, ₹4–8L 5%, ₹8–12L 10%, ₹12–16L 15%, ₹16–20L 20%, ₹20–24L 25%, and above ₹24L 30%. Salaried taxpayers receive a ₹75,000 standard deduction, and Resident individuals with taxable income up to ₹12,00,000 pay zero tax via the Section 157 rebate (up to ₹60,000).',
+  },
+  {
+    question: 'Can Non-Resident Indians (NRIs) claim the ₹12,00,000 Section 157 tax rebate?',
+    answer:
+      'No. The Section 157 rebate is restricted exclusively to Resident individuals. Non-Residents pay slab tax starting from ₹4,00,001 under the New Regime without rebate.',
+  },
+  {
+    question: 'How are NRE and NRO bank account interest taxed for NRIs?',
+    answer:
+      'Interest earned on NRE and FCNR(B) accounts is completely tax-exempt in India for FEMA NRIs. Interest on NRO accounts is taxable in India and subject to 30% TDS plus applicable surcharge and 4% cess, unless reduced via a valid DTAA Tax Residency Certificate (TRC) and Form 10F.',
+  },
+];
+---
+
+<BaseLayout
+  title="FY 2026-27 Income Tax Calculator India (New vs Old Regime & NRI) — Ganaka"
+  description="Compare FY 2026-27 New Tax Regime (Income-tax Act 2025 slabs, ₹75,000 standard deduction, Sec 157 ₹12L rebate) vs Old Tax Regime (HRA, 80C, 80D, 24b) with full NRI toggle, NRO TDS & marginal relief."
+  canonicalPath="/income-tax-calculator"
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Income Tax Calculator', url: '/income-tax-calculator' },
+  ]}
+  faqs={faqs}
+>
+  <div class="mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+      Income Tax Calculator (FY 2026-27 / Tax Year 2026-27)
+    </h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+      Side-by-side New vs. Old Tax Regime comparison under the Income-tax Act, 2025 (Finance Act 2026) for Resident Indians and NRIs.
+    </p>
+  </div>
+
+  <IncomeTaxCalculator client:load />
+
+  <article class="mt-10 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-6 shadow-sm space-y-4 overflow-x-auto">
+    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">FY 2026-27 New Tax Regime Slabs (Default)</h2>
+    <table class="w-full text-left border-collapse tabular-nums">
+      <thead>
+        <tr class="border-b border-orange-200 dark:border-slate-700">
+          <th class="py-2 pr-4">Net Taxable Income Slab</th>
+          <th class="py-2">Tax Rate</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+        <tr><td class="py-2 pr-4">Up to ₹4,00,000</td><td class="py-2 font-semibold">Nil</td></tr>
+        <tr><td class="py-2 pr-4">₹4,00,001 – ₹8,00,000</td><td class="py-2 font-semibold">5%</td></tr>
+        <tr><td class="py-2 pr-4">₹8,00,001 – ₹12,00,000</td><td class="py-2 font-semibold">10%</td></tr>
+        <tr><td class="py-2 pr-4">₹12,00,001 – ₹16,00,000</td><td class="py-2 font-semibold">15%</td></tr>
+        <tr><td class="py-2 pr-4">₹16,00,001 – ₹20,00,000</td><td class="py-2 font-semibold">20%</td></tr>
+        <tr><td class="py-2 pr-4">₹20,00,001 – ₹24,00,000</td><td class="py-2 font-semibold">25%</td></tr>
+        <tr><td class="py-2 pr-4">Above ₹24,00,000</td><td class="py-2 font-semibold">30%</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+  <FaqSection faqs={faqs} />
+  <RelatedTools currentId="income-tax" />
+</BaseLayout>

@@ -1,0 +1,129 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FaqSection from '@/components/seo/FaqSection.astro';
+import { CALCULATOR_TOOLS } from '@/config/toolsConfig';
+
+const homeFaqs = [
+  {
+    question: 'Are Ganaka calculators updated for FY 2026-27 and the Income-tax Act, 2025?',
+    answer:
+      'Yes. All tax, GST 2.0, NRI residency, and LRS TCS formulas are aligned with the Income-tax Act, 2025 as amended by Finance Act 2026 (effective 1 April 2026), RBI KFS norms, and SEBI mutual fund guidelines.',
+  },
+  {
+    question: 'Does Ganaka send my salary, loan, or NRI travel dates to any server?',
+    answer:
+      'Never. Ganaka runs 100% inside your browser using static HTML and local JavaScript. All inputs and travel logs are persisted only in your browser localStorage with one-click JSON export and erase controls.',
+  },
+  {
+    question: 'How do keyboard shortcuts work on the Ganaka landing page?',
+    answer:
+      'Press keys 1 through 6 on your keyboard from the home page to jump directly into the EMI, GST 2.0, SIP, Income Tax, NRI Status Tracker, or INR Remittance calculator.',
+  },
+];
+---
+
+<BaseLayout
+  title="Ganaka — Indian Personal Finance, FY 2026-27 Income Tax, GST 2.0 & NRI Calculators"
+  description="Fast, privacy-first Indian finance calculators for FY 2026-27: RBI KFS EMI, GST 2.0 (2026 slabs), SEBI SIP + 12.5% LTCG, New vs Old Income Tax, Section 6 NRI Day Tracker, and RBI LRS Remittance TCS."
+  canonicalPath="/"
+  breadcrumbs={[{ name: 'Home', url: '/' }]}
+  faqs={homeFaqs}
+>
+  <!-- Hero Section -->
+  <section class="bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-6 sm:p-8 shadow-sm">
+    <div class="max-w-3xl">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-50 dark:bg-slate-800 text-brand-700 dark:text-orange-400 border border-orange-200 dark:border-slate-700">
+        FY 2026-27 • Finance Act 2026 • GST 2.0 • RBI LRS Ready
+      </span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-3">
+        Precision Indian Finance, Tax &amp; NRI Compliance Calculators
+      </h1>
+      <p class="text-base text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+        Instant, zero-backend calculators engineered for Indian residents and NRIs. Launch any tool below with one click or press keys <kbd class="px-1.5 py-0.5 rounded bg-brand-50 dark:bg-slate-800 border border-orange-200 dark:border-slate-600 font-bold text-xs">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-brand-50 dark:bg-slate-800 border border-orange-200 dark:border-slate-600 font-bold text-xs">6</kbd>.
+      </p>
+    </div>
+
+    <!-- 6-Tool Interactive Grid: 3x2 Desktop, 2x3 Tablet, 1x6 Mobile -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-7">
+      {CALCULATOR_TOOLS.map((tool) => (
+        <a
+          href={tool.href}
+          data-shortcut={tool.shortcut}
+          class="group relative flex flex-col justify-between rounded-2xl border border-orange-200/90 dark:border-slate-700 bg-brand-50/40 dark:bg-slate-900/70 p-5 hover:bg-white dark:hover:bg-slate-800 hover:border-brand-600 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-brand-500"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform" set:html={tool.iconSvg} />
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 dark:bg-slate-800 text-brand-800 dark:text-orange-300">
+                  {tool.badge}
+                </span>
+                <kbd class="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-bold bg-white dark:bg-slate-800 border border-orange-200 dark:border-slate-600 text-slate-600 dark:text-slate-300">
+                  {tool.shortcut}
+                </kbd>
+              </div>
+            </div>
+
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-orange-400">
+              {tool.name}
+            </h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+              {tool.description}
+            </p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-orange-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-brand-700 dark:text-orange-400">
+            <span>Launch Calculator</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Architecture & Compliance Highlights -->
+  <section class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+    <article class="bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5">
+      <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Zero-JS Static Shell</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5">
+        Built with Astro Islands so guides, FAQs, and layouts ship as pure HTML/CSS while only the active calculator hydrates.
+      </p>
+    </article>
+    <article class="bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5">
+      <h2 class="text-base font-extrabold text-slate-900 dark:text-white">2026 Indian Law Accurate</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5">
+        Covers Income-tax Act 2025 slabs, Sec 157 ₹12L rebate, GST 2.0 40% &amp; UTGST rules, Sec 6 NRI day tests, and Sec 394(1) LRS TCS.
+      </p>
+    </article>
+    <article class="bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5">
+      <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Offline-First &amp; Private</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5">
+        No accounts, no cookies, no analytics trackers. Export or wipe your saved <code class="text-xs">localStorage</code> data anytime.
+      </p>
+    </article>
+  </section>
+
+  <FaqSection faqs={homeFaqs} />
+
+  <!-- Lightweight inline keyboard shortcut handler (keys 1-6) -->
+  <script is:inline>
+    (function () {
+      var routes = {
+        '1': '/emi-calculator',
+        '2': '/gst-calculator',
+        '3': '/sip-calculator',
+        '4': '/income-tax-calculator',
+        '5': '/nri-status-tracker',
+        '6': '/inr-remittance-calculator',
+      };
+      document.addEventListener('keydown', function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (routes[e.key]) {
+          window.location.href = routes[e.key];
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

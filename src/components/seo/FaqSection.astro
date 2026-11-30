@@ -1,0 +1,29 @@
+---
+import type { FaqEntry } from './SeoHead.astro';
+
+interface Props {
+  title?: string;
+  faqs: FaqEntry[];
+}
+
+const { title = 'Frequently Asked Questions', faqs } = Astro.props;
+---
+
+<section aria-labelledby="faq-heading" class="mt-10 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-6 shadow-sm">
+  <h2 id="faq-heading" class="text-xl font-extrabold text-slate-900 dark:text-white mb-4">
+    {title}
+  </h2>
+  <div class="divide-y divide-orange-100 dark:divide-slate-700">
+    {faqs.map((faq) => (
+      <details class="group py-3.5">
+        <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-bold text-slate-900 dark:text-white hover:text-brand-600 dark:hover:text-orange-400">
+          <span>{faq.question}</span>
+          <span class="text-brand-600 dark:text-orange-400 font-bold text-lg shrink-0 group-open:rotate-45 transition-transform">+</span>
+        </summary>
+        <p class="mt-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          {faq.answer}
+        </p>
+      </details>
+    ))}
+  </div>
+</section>

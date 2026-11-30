@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SipCalculator } from '@/components/calculators/SipCalculator';
+import FaqSection from '@/components/seo/FaqSection.astro';
+import RelatedTools from '@/components/seo/RelatedTools.astro';
+
+const faqs = [
+  {
+    question: 'How is Long-Term Capital Gains (LTCG) tax calculated on equity mutual fund SIPs in India?',
+    answer:
+      'Long-term capital gains (holding period > 12 months) on equity-oriented mutual funds are exempt up to ₹1,25,000 per financial year. Gains exceeding ₹1,25,000 are taxed at 12.5% without indexation.',
+  },
+  {
+    question: 'Why should I model an Annual Step-Up SIP?',
+    answer:
+      'Increasing your SIP installment by 10% every year in line with annual salary increments dramatically accelerates compounding and helps beat lifestyle inflation without straining early-career cash flow.',
+  },
+  {
+    question: 'What is Inflation-Adjusted (Real) Corpus Value?',
+    answer:
+      'Real corpus discounts your projected nominal maturity value by the expected inflation rate over the tenure, showing what your future wealth is worth in today’s purchasing power.',
+  },
+];
+---
+
+<BaseLayout
+  title="SIP Calculator India (Step-Up SIP, Inflation & 12.5% LTCG Tax) — Ganaka"
+  description="SEBI-compliant Indian SIP calculator with Annual Step-Up (% or ₹), Lumpsum + SIP hybrid mode, inflation-adjusted real value, and 12.5% equity LTCG post-tax wealth projection."
+  canonicalPath="/sip-calculator"
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'SIP Calculator', url: '/sip-calculator' },
+  ]}
+  faqs={faqs}
+>
+  <div class="mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+      SIP Calculator (SEBI-Compliant Wealth Modeler)
+    </h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+      Model Monthly/Quarterly SIPs, Annual Step-Up, Lumpsum hybrid investments, real inflation-adjusted purchasing power, and 12.5% LTCG tax.
+    </p>
+  </div>
+
+  <SipCalculator client:load />
+
+  <article class="mt-10 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-6 shadow-sm space-y-3">
+    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">How Ganaka Models Step-Up SIP &amp; Post-Tax Wealth</h2>
+    <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+      Each SIP installment is compounded monthly at the effective rate <em>r = Expected Return ÷ 12 ÷ 100</em>. When Annual Step-Up is enabled, the installment increases at the start of every new year by your chosen percentage or fixed Rupee increment. Post-tax estimates apply the ₹1,25,000 annual equity LTCG exemption and 12.5% tax rate on excess gains.
+    </p>
+  </article>
+
+  <FaqSection faqs={faqs} />
+  <RelatedTools currentId="sip" />
+</BaseLayout>

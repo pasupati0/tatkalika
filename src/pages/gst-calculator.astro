@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { GstCalculator } from '@/components/calculators/GstCalculator';
+import FaqSection from '@/components/seo/FaqSection.astro';
+import RelatedTools from '@/components/seo/RelatedTools.astro';
+
+const faqs = [
+  {
+    question: 'What are the Indian GST 2.0 slabs in 2026?',
+    answer:
+      'GST 2.0 uses streamlined slabs of 0% (Nil), 5% (Merit), 18% (Standard), and 40% (Special Luxury/Sin slab), alongside special rates of 0.25% for rough diamonds and 3% for gold, silver, and jewellery.',
+  },
+  {
+    question: 'When does UTGST apply instead of SGST?',
+    answer:
+      'UTGST applies to intra-territory supplies inside the 5 Union Territories without a legislature: Chandigarh, Ladakh, Lakshadweep, Andaman & Nicobar Islands, and Dadra & Nagar Haveli and Daman & Diu. Delhi, Puducherry, and Jammu & Kashmir charge SGST.',
+  },
+  {
+    question: 'How does Reverse Charge Mechanism (RCM) change the invoice?',
+    answer:
+      'Under RCM, the supplier invoices only the base taxable value without collecting GST. The registered recipient must pay the applicable CGST+SGST/UTGST or IGST directly to the government via the Electronic Cash Ledger.',
+  },
+];
+---
+
+<BaseLayout
+  title="GST Calculator India (GST 2.0 2026 Slabs: 0%, 5%, 18%, 40% & RCM) — Ganaka"
+  description="Instant Indian GST 2.0 calculator supporting 0%, 0.25%, 3%, 5%, 18%, and 40% slabs, Exclusive/Inclusive reverse GST, CGST/SGST/UTGST/IGST across 28 States & 8 UTs, and Reverse Charge Mechanism (RCM)."
+  canonicalPath="/gst-calculator"
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'GST Calculator', url: '/gst-calculator' },
+  ]}
+  faqs={faqs}
+>
+  <div class="mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+      GST Calculator (GST 2.0 India — 2026 Slabs)
+    </h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+      Compute Exclusive or Inclusive GST with automatic CGST, SGST, UTGST, or IGST split across all 28 States &amp; 8 Union Territories.
+    </p>
+  </div>
+
+  <GstCalculator client:load />
+
+  <article class="mt-10 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-6 shadow-sm space-y-3">
+    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Exclusive vs. Inclusive (Reverse) GST Formulas</h2>
+    <ul class="list-disc pl-5 text-sm text-slate-700 dark:text-slate-300 space-y-1.5">
+      <li><strong>Add GST (Exclusive):</strong> GST Amount = Base × (Rate / 100); Gross Total = Base + GST.</li>
+      <li><strong>Remove GST (Inclusive):</strong> Base Amount = Gross Total ÷ (1 + Rate / 100); GST Amount = Gross Total − Base.</li>
+      <li><strong>Supply Split:</strong> Intra-State splits 50% CGST + 50% SGST; Intra-UT (without legislature) splits 50% CGST + 50% UTGST; Inter-State levies 100% IGST.</li>
+    </ul>
+  </article>
+
+  <FaqSection faqs={faqs} />
+  <RelatedTools currentId="gst" />
+</BaseLayout>

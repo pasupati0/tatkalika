@@ -1,0 +1,104 @@
+---
+export interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  appCategory?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  faqs?: FaqEntry[];
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  appCategory = 'FinanceApplication',
+  breadcrumbs = [],
+  faqs = [],
+} = Astro.props;
+
+const siteBase = 'https://ganaka.in';
+const canonicalUrl = canonicalPath === '/' ? `${siteBase}/` : `${siteBase}${canonicalPath}`;
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebApplication',
+    '@id': `${canonicalUrl}#app`,
+    name: title,
+    url: canonicalUrl,
+    description,
+    applicationCategory: appCategory,
+    operatingSystem: 'Any (Browser-Local)',
+    inLanguage: 'en-IN',
+    isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'INR',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Ganaka',
+      url: siteBase,
+    },
+  },
+];
+
+if (breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.name,
+      item: b.url.startsWith('http') ? b.url : `${siteBase}${b.url}`,
+    })),
+  });
+}
+
+if (faqs.length > 0) {
+  graph.push({
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.answer,
+      },
+    })),
+  });
+}
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': graph,
+});
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Ganaka" />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+
+<script type="application/ld+json" set:html={jsonLd} />

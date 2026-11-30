@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { EmiCalculator } from '@/components/calculators/EmiCalculator';
+import FaqSection from '@/components/seo/FaqSection.astro';
+import RelatedTools from '@/components/seo/RelatedTools.astro';
+
+const faqs = [
+  {
+    question: 'How does RBI Key Fact Statement (KFS) APR differ from the headline interest rate?',
+    answer:
+      'Under RBI Fair Practices and KFS norms, Annual Percentage Rate (APR) reflects the true annualized cost of borrowing by deducting upfront processing fees and 18% GST from the net disbursed loan amount when computing the internal rate of return (IRR).',
+  },
+  {
+    question: 'Should I choose Tenure Reduction or EMI Reduction after a loan prepayment?',
+    answer:
+      'Tenure Reduction keeps your monthly EMI unchanged and shortens the loan duration, delivering significantly higher total interest savings than EMI Reduction.',
+  },
+  {
+    question: 'Are banks allowed to charge prepayment penalties on floating-rate home loans in India?',
+    answer:
+      'No. RBI guidelines prohibit banks and NBFCs from levying foreclosure or part-prepayment charges on floating-rate term loans sanctioned to individual borrowers for non-business purposes.',
+  },
+];
+---
+
+<BaseLayout
+  title="EMI Calculator India (RBI KFS APR, Prepayment & Rate Reset) — Ganaka"
+  description="Calculate home, car, or personal loan EMI with RBI Key Fact Statement (KFS) true APR including processing fee + 18% GST, part-prepayment savings, floating rate reset, and CSV amortization schedule."
+  canonicalPath="/emi-calculator"
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'EMI Calculator', url: '/emi-calculator' },
+  ]}
+  faqs={faqs}
+>
+  <div class="mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+      EMI Calculator (RBI Fair Practices &amp; KFS Compliant)
+    </h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+      Compute reducing-balance EMI, true KFS APR (including processing fee + 18% GST), part-prepayment impact, and floating rate resets.
+    </p>
+  </div>
+
+  <EmiCalculator client:load />
+
+  <article class="mt-10 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-6 shadow-sm space-y-3">
+    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Reducing-Balance EMI &amp; KFS APR Formula</h2>
+    <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+      Indian retail loans follow the monthly reducing-balance formula: <strong>EMI = [P × r × (1 + r)<sup>n</sup>] / [(1 + r)<sup>n</sup> − 1]</strong>, where <em>P</em> is Principal, <em>r</em> is monthly interest rate (Annual Rate ÷ 12 ÷ 100), and <em>n</em> is tenure in months.
+    </p>
+    <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+      Per the Reserve Bank of India (RBI) Key Fact Statement (KFS) framework, Ganaka calculates the exact IRR against your <strong>Net Disbursed Amount</strong> (Principal minus Processing Fee and 18% GST) so you see the true all-in borrowing rate.
+    </p>
+  </article>
+
+  <FaqSection faqs={faqs} />
+  <RelatedTools currentId="emi" />
+</BaseLayout>

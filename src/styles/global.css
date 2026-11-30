@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-size: 0.875rem; /* Strict 14px minimum floor for body text */
+    line-height: 1.5;
+    background-color: #FFF7ED;
+    color: #0F172A;
+  }
+
+  .dark body {
+    background-color: #0F172A;
+    color: #F8FAFC;
+  }
+
+  input,
+  select,
+  button,
+  textarea,
+  label,
+  table,
+  th,
+  td {
+    font-size: 0.875rem; /* Strict 14px minimum floor for controls & tables */
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Range Slider Styling */
+input[type='range'].ganaka-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: #FED7AA;
+  outline: none;
+}
+
+.dark input[type='range'].ganaka-slider {
+  background: #334155;
+}
+
+input[type='range'].ganaka-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #EA580C;
+  border: 2px solid #FFFFFF;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
+}
+
+input[type='range'].ganaka-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #EA580C;
+  border: 2px solid #FFFFFF;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
+}
+
+/* Zero-CLS Showcase Containers (Neutral identifiers) */
+.gmk-top-strip {
+  min-height: 64px;
+}
+@media (min-width: 768px) {
+  .gmk-top-strip {
+    min-height: 92px;
+  }
+}
+
+.gmk-rail-panel {
+  min-height: 250px;
+}
+@media (min-width: 1280px) {
+  .gmk-rail-panel {
+    min-height: 600px;
+    width: 300px;
+  }
+}
+
+.gmk-footer-strip {
+  min-height: 100px;
+}
+@media (min-width: 768px) {
+  .gmk-footer-strip {
+    min-height: 92px;
+  }
+}

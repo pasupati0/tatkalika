@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 600" role="img" aria-label="Ganaka NRI Day Tracker and LRS Compliance">
+  <defs>
+    <linearGradient id="gRail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="600" rx="14" fill="url(#gRail)" stroke="#334155" stroke-width="1.5"/>
+  <rect x="24" y="28" width="128" height="28" rx="14" fill="#EA580C"/>
+  <text x="88" y="47" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="12" font-weight="700">NRI COMPLIANCE</text>
+  <text x="24" y="102" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="24" font-weight="800">Track India</text>
+  <text x="24" y="132" fill="#FB923C" font-family="system-ui,sans-serif" font-size="24" font-weight="800">Stay Days &amp; LRS</text>
+  <text x="24" y="172" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="14">Section 6 ROR / RNOR / NRI</text>
+  <text x="24" y="194" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="14">rules with 120-day &amp; 182-day</text>
+  <text x="24" y="216" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="14">thresholds and 4/7 FY rollups.</text>
+  <rect x="24" y="256" width="252" height="1" fill="#334155"/>
+  <text x="24" y="294" fill="#FDBA74" font-family="system-ui,sans-serif" font-size="14" font-weight="700">✓ Arrival + Departure Inclusive</text>
+  <text x="24" y="328" fill="#FDBA74" font-family="system-ui,sans-serif" font-size="14" font-weight="700">✓ Section 6(7) Deemed Residency</text>
+  <text x="24" y="362" fill="#FDBA74" font-family="system-ui,sans-serif" font-size="14" font-weight="700">✓ Offline JSON Backup Vault</text>
+  <text x="24" y="396" fill="#FDBA74" font-family="system-ui,sans-serif" font-size="14" font-weight="700">✓ Zero Cloud Uploads</text>
+  <rect x="24" y="492" width="252" height="48" rx="10" fill="#EA580C"/>
+  <text x="150" y="521" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Open NRI Tracker →</text>
+  <text x="150" y="570" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="12">Ganaka • Local-First India Finance</text>
+</svg>
