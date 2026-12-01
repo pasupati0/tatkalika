@@ -2,9 +2,13 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { EmiCalculator } from '@/components/calculators/EmiCalculator';
 import FaqSection from '@/components/seo/FaqSection.astro';
-import RelatedTools from '@/components/seo/RelatedTools.astro';
 
 const faqs = [
+  {
+    question: 'How does No-Cost EMI actually work with Indian banks?',
+    answer:
+      'Under RBI rules, Indian banks cannot offer literal 0% interest credit card EMIs. Instead, the merchant gives an upfront instant discount equal to the total interest the bank will charge. While the principal plus interest equals the cash price, you still pay 18% GST on the monthly interest component plus any bank processing fee and 18% GST on that fee.',
+  },
   {
     question: 'How does RBI Key Fact Statement (KFS) APR differ from the headline interest rate?',
     answer:
@@ -24,8 +28,8 @@ const faqs = [
 ---
 
 <BaseLayout
-  title="EMI Calculator India (RBI KFS APR, Prepayment & Rate Reset) — Ganaka"
-  description="Calculate home, car, or personal loan EMI with RBI Key Fact Statement (KFS) true APR including processing fee + 18% GST, part-prepayment savings, floating rate reset, and CSV amortization schedule."
+  title="EMI Calculator India (Loan EMI, No-Cost EMI, Prepayment & APR) — Ganaka"
+  description="Calculate home, car, or personal loan EMI and Indian bank No-Cost EMI (with upfront discount, 18% GST on interest, and processing fee) plus prepayment savings and CSV amortization schedule."
   canonicalPath="/emi-calculator"
   breadcrumbs={[
     { name: 'Home', url: '/' },
@@ -35,25 +39,24 @@ const faqs = [
 >
   <div class="mb-6">
     <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-      EMI Calculator (RBI Fair Practices &amp; KFS Compliant)
+      EMI Calculator
     </h1>
     <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
-      Compute reducing-balance EMI, true KFS APR (including processing fee + 18% GST), part-prepayment impact, and floating rate resets.
+      Compute reducing-balance EMI, No-Cost EMI, true KFS APR (including processing fee + 18% GST), part-prepayment impact, and floating rate resets.
     </p>
   </div>
 
   <EmiCalculator client:load />
 
   <article class="mt-10 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-6 shadow-sm space-y-3">
-    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Reducing-Balance EMI &amp; KFS APR Formula</h2>
+    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Standard EMI &amp; Indian Bank No-Cost EMI Formulas</h2>
     <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
       Indian retail loans follow the monthly reducing-balance formula: <strong>EMI = [P × r × (1 + r)<sup>n</sup>] / [(1 + r)<sup>n</sup> − 1]</strong>, where <em>P</em> is Principal, <em>r</em> is monthly interest rate (Annual Rate ÷ 12 ÷ 100), and <em>n</em> is tenure in months.
     </p>
     <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-      Per the Reserve Bank of India (RBI) Key Fact Statement (KFS) framework, Ganaka calculates the exact IRR against your <strong>Net Disbursed Amount</strong> (Principal minus Processing Fee and 18% GST) so you see the true all-in borrowing rate.
+      For <strong>No-Cost EMI</strong> offered by Indian banks (HDFC, ICICI, SBI, Axis, Kotak, etc.), the merchant discounts the product price upfront so that the discounted principal plus bank interest equals the original price. However, Indian banks levy <strong>18% GST on the interest component every month</strong> along with a one-time <strong>processing fee + 18% GST</strong>, which determines your true extra cost over paying cash.
     </p>
   </article>
 
   <FaqSection faqs={faqs} />
-  <RelatedTools currentId="emi" />
 </BaseLayout>

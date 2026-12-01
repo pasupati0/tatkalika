@@ -50,10 +50,10 @@ export const RemittanceCalculator: React.FC = () => {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Inputs */}
-      <div className="lg:col-span-7 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-5">
-        <div className="flex items-center justify-between">
+      <div className="lg:col-span-7 min-w-0 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            FX Conversion &amp; Outward LRS Details
+            Outward Remittance &amp; LRS Details
           </h2>
           <button
             type="button"
@@ -65,7 +65,7 @@ export const RemittanceCalculator: React.FC = () => {
         </div>
 
         {/* Direction Toggle */}
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-brand-50 dark:bg-slate-900 border border-orange-200/70 dark:border-slate-700">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl bg-brand-50 dark:bg-slate-900 border border-orange-200/70 dark:border-slate-700">
           {(['fx_to_inr', 'inr_to_fx'] as ConversionDirection[]).map((dir) => (
             <button
               key={dir}
@@ -84,7 +84,7 @@ export const RemittanceCalculator: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="rem-cur" className="block font-semibold mb-1">Foreign Currency</label>
+            <label htmlFor="rem-cur" className="block font-semibold mb-1">Destination Currency</label>
             <select
               id="rem-cur"
               value={form.currency}
@@ -209,7 +209,7 @@ export const RemittanceCalculator: React.FC = () => {
       </div>
 
       {/* Results & LRS Cap Meter */}
-      <div className="lg:col-span-5 space-y-5">
+      <div className="lg:col-span-5 min-w-0 space-y-5">
         <div className="bg-gradient-to-br from-brand-600 to-brand-700 text-white rounded-2xl p-6 shadow-md">
           <p className="text-sm font-medium text-orange-100">Total Cash Outflow (incl. GST &amp; TCS)</p>
           <p className="text-3xl sm:text-4xl font-extrabold tabular-nums mt-1">
@@ -223,13 +223,13 @@ export const RemittanceCalculator: React.FC = () => {
             </strong>
           </p>
 
-          <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/20 tabular-nums">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/20 tabular-nums">
             <div>
-              <p className="text-xs text-orange-100">Bank Effective Rate</p>
+              <p className="text-sm text-orange-100">Bank Effective Rate</p>
               <p className="text-base font-bold">₹{result.effectiveBankRateInr.toFixed(2)}/{form.currency}</p>
             </div>
             <div>
-              <p className="text-xs text-orange-100">Hidden Fee + GST Drag</p>
+              <p className="text-sm text-orange-100">Hidden Fee + GST Drag</p>
               <p className="text-base font-bold">{formatPercent(result.effectiveCostPercent)}</p>
             </div>
           </div>
@@ -239,28 +239,28 @@ export const RemittanceCalculator: React.FC = () => {
         <div className="bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5 shadow-sm space-y-3 tabular-nums">
           <h3 className="text-base font-bold text-slate-900 dark:text-white">Cost &amp; Tax Breakdown</h3>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
               <span>Interbank Base Value:</span>
               <span className="font-semibold">{formatINR(result.grossInrAmount)}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
               <span>Bank FX Markup ({form.bankMarkupPercent}%):</span>
               <span className="font-semibold text-brand-700 dark:text-orange-400">
                 {formatINR(result.bankMarkupCostInr)}
               </span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
               <span>SWIFT Wire Fee + 18% GST:</span>
               <span className="font-semibold">{formatINR(result.wireFeeInr + result.wireFeeGstInr)}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
               <span>Rule 32(2)(b) Forex Conversion GST:</span>
               <span className="font-semibold">{formatINR(result.forexConversionGstInr, 2)}</span>
             </div>
-            <div className="flex justify-between pt-2 border-t border-orange-100 dark:border-slate-700">
+            <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 pt-2 border-t border-orange-100 dark:border-slate-700">
               <span>
                 Section 394(1) TCS ({result.tcsRateApplied}%):
-                <span className="block text-xs text-slate-500">Claimable as tax credit in ITR</span>
+                <span className="block text-sm text-slate-500">Claimable as tax credit in ITR</span>
               </span>
               <span className="font-bold text-brand-700 dark:text-orange-400">
                 {formatINR(result.tcsAmountInr)}
@@ -277,9 +277,9 @@ export const RemittanceCalculator: React.FC = () => {
               : 'bg-white dark:bg-surface-cardDark border-orange-200/80 dark:border-slate-700'
           }`}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold">RBI LRS Annual Cap ($250,000 / PAN)</h3>
-            <span className="text-xs font-bold">{lrsPercentUsed.toFixed(1)}% Used</span>
+            <span className="text-sm font-bold">{lrsPercentUsed.toFixed(1)}% Used</span>
           </div>
           <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
             <div
@@ -287,12 +287,12 @@ export const RemittanceCalculator: React.FC = () => {
               style={{ width: `${lrsPercentUsed}%` }}
             />
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-300">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Cumulative FY LRS: <strong>${formatNumberIN(result.totalFyLrsUsedUsd, 0)}</strong> • Remaining:{' '}
             <strong>${formatNumberIN(result.lrsRemainingUsd, 0)}</strong>
           </p>
           {result.exceedsLrsCap && (
-            <p className="text-xs font-bold text-red-700 dark:text-red-300">
+            <p className="text-sm font-bold text-red-700 dark:text-red-300">
               Warning: Exceeds RBI $250,000 per-PAN FY LRS limit. Prior RBI approval is mandatory.
             </p>
           )}

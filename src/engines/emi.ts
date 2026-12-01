@@ -255,3 +255,140 @@ export function calculateEmi(input: EmiInput): EmiResult {
     yearlySchedule: Array.from(yearlyMap.values()),
   };
 }
+
+
+// --- INDIAN BANK NO-COST EMI ENGINE ---
+// Per RBI guidelines, Indian banks cannot charge 0% interest on credit card EMIs.
+// Merchants offer an upfront instant discount equal to the total bank interest,
+// so the customer pays the original product price via EMI, PLUS 18% GST on the
+// monthly interest component and any bank processing fee + 18% GST.
+
+export interface NoCostEmiInput {
+  productPrice: number; // Original MRP / Cash Price (INR)
+  bankAnnualRate: number; // Credit Card EMI rate charged by Indian bank (typically 15%–16% p.a.)
+  tenureMonths: number; // Typically 3, 6, 9, 12, 18, 24 months
+  processingFeeType: 'flat' | 'percent';
+  processingFeeValue: number; // e.g., ₹199 flat or % of discounted principal
+}
+
+export interface NoCostEmiMonth {
+  month: number;
+  openingBalance: number;
+  principalComponent: number;
+  interestComponent: number;
+  gstOnInterest: number; // 18% GST on monthly interest
+  baseEmi: number; // Principal + Interest (= Product Price / n)
+  totalMonthlyOutflow: number; // Base EMI + 18% GST on interest
+  closingBalance: number;
+}
+
+export interface NoCostEmiResult {
+  productPrice: number;
+  upfrontDiscount: number; // Instant merchant discount (= total bank interest)
+  discountedPrincipal: number; // Actual loan amount booked on credit card
+  baseMonthlyEmi: number; // Product Price / tenureMonths
+  averageMonthlyOutflow: number; // Including 18% GST on interest
+  firstMonthOutflow: number;
+  lastMonthOutflow: number;
+  totalInterestChargedByBank: number;
+  totalGstOnInterest: number; // 18% of total interest
+  processingFeeAmount: number;
+  processingFeeGst: number; // 18% of processing fee
+  totalProcessingCharges: number;
+  totalActualAmountPaid: number; // Product Price + GST on Interest + Processing Fee + GST
+  extraCostOverCashPrice: number; // Hidden cost paid by buyer
+  effectiveAnnualCostApr: number; // True annualized IRR (%) over cash price
+  monthlySchedule: NoCostEmiMonth[];
+}
+
+export function calculateNoCostEmi(input: NoCostEmiInput): NoCostEmiResult {
+  const productPrice = Math.max(0, input.productPrice);
+  const bankAnnualRate = Math.max(0, input.bankAnnualRate);
+  const tenureMonths = Math.max(1, Math.round(input.tenureMonths));
+
+  const baseMonthlyEmi = productPrice / tenureMonths;
+  const r = bankAnnualRate / 12 / 100;
+
+  let discountedPrincipal = productPrice;
+  if (r > 0 && productPrice > 0) {
+    const factor = Math.pow(1 + r, tenureMonths);
+    discountedPrincipal = baseMonthlyEmi * ((factor - 1) / (r * factor));
+  }
+
+  const upfrontDiscount = Math.max(0, productPrice - discountedPrincipal);
+
+  const processingFeeAmount =
+    input.processingFeeType === 'percent'
+      ? (discountedPrincipal * Math.max(0, input.processingFeeValue)) / 100
+      : Math.max(0, input.processingFeeValue);
+  const processingFeeGst = processingFeeAmount * 0.18;
+  const totalProcessingCharges = processingFeeAmount + processingFeeGst;
+
+  let balance = discountedPrincipal;
+  let totalInterestChargedByBank = 0;
+  let totalGstOnInterest = 0;
+  const monthlySchedule: NoCostEmiMonth[] = [];
+  const cashflows: number[] = [];
+
+  for (let month = 1; month <= tenureMonths; month++) {
+    const openingBalance = balance;
+    const interestComponent = openingBalance * r;
+    let principalComponent = baseMonthlyEmi - interestComponent;
+
+    if (month === tenureMonths || principalComponent > openingBalance) {
+      principalComponent = openingBalance;
+    }
+
+    const baseEmi = principalComponent + interestComponent;
+    const gstOnInterest = interestComponent * 0.18;
+    const totalMonthlyOutflow = baseEmi + gstOnInterest;
+    balance = Math.max(0, openingBalance - principalComponent);
+
+    totalInterestChargedByBank += interestComponent;
+    totalGstOnInterest += gstOnInterest;
+
+    // Processing fee + GST is billed in the first credit card statement
+    cashflows.push(totalMonthlyOutflow + (month === 1 ? totalProcessingCharges : 0));
+
+    monthlySchedule.push({
+      month,
+      openingBalance,
+      principalComponent,
+      interestComponent,
+      gstOnInterest,
+      baseEmi,
+      totalMonthlyOutflow,
+      closingBalance: balance,
+    });
+  }
+
+  const totalActualAmountPaid =
+    discountedPrincipal +
+    totalInterestChargedByBank +
+    totalGstOnInterest +
+    totalProcessingCharges;
+  const extraCostOverCashPrice = Math.max(0, totalActualAmountPaid - productPrice);
+
+  const monthlyIrr = solveMonthlyIrr(productPrice, cashflows);
+  const effectiveAnnualCostApr = monthlyIrr * 12 * 100;
+
+  return {
+    productPrice,
+    upfrontDiscount,
+    discountedPrincipal,
+    baseMonthlyEmi,
+    averageMonthlyOutflow:
+      tenureMonths > 0 ? (productPrice + totalGstOnInterest) / tenureMonths : 0,
+    firstMonthOutflow: monthlySchedule[0]?.totalMonthlyOutflow ?? 0,
+    lastMonthOutflow: monthlySchedule[monthlySchedule.length - 1]?.totalMonthlyOutflow ?? 0,
+    totalInterestChargedByBank,
+    totalGstOnInterest,
+    processingFeeAmount,
+    processingFeeGst,
+    totalProcessingCharges,
+    totalActualAmountPaid,
+    extraCostOverCashPrice,
+    effectiveAnnualCostApr,
+    monthlySchedule,
+  };
+}

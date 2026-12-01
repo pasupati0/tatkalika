@@ -28,8 +28,9 @@
   label,
   table,
   th,
-  td {
-    font-size: 0.875rem; /* Strict 14px minimum floor for controls & tables */
+  td,
+  small {
+    font-size: 0.875rem; /* Strict 14px minimum floor site-wide */
   }
 }
 

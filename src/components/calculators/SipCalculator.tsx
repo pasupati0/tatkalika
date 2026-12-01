@@ -201,7 +201,7 @@ export const SipCalculator: React.FC = () => {
               </label>
               {form.applyInflationAdjustment && (
                 <div className="flex items-center gap-2">
-                  <label htmlFor="sip-inf" className="text-xs font-semibold">Inflation %:</label>
+                  <label htmlFor="sip-inf" className="text-sm font-semibold">Inflation %:</label>
                   <input
                     id="sip-inf"
                     type="number"
@@ -238,21 +238,21 @@ export const SipCalculator: React.FC = () => {
             <p className="text-3xl sm:text-4xl font-extrabold tabular-nums mt-1">
               {formatINR(headlineCorpus)}
             </p>
-            <p className="text-xs text-orange-100 mt-1 tabular-nums">
+            <p className="text-sm text-orange-100 mt-1 tabular-nums">
               ({formatINRCompact(headlineCorpus)} • {result.wealthMultiplier.toFixed(2)}× invested capital)
             </p>
 
-            <div className="grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/20 tabular-nums">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/20 tabular-nums">
               <div>
-                <p className="text-xs text-orange-100">Invested</p>
+                <p className="text-sm text-orange-100">Invested</p>
                 <p className="text-base font-bold">{formatINRCompact(result.totalInvested)}</p>
               </div>
               <div>
-                <p className="text-xs text-orange-100">Est. Gains</p>
+                <p className="text-sm text-orange-100">Est. Gains</p>
                 <p className="text-base font-bold">{formatINRCompact(result.estimatedReturns)}</p>
               </div>
               <div>
-                <p className="text-xs text-orange-100">Est. LTCG Tax</p>
+                <p className="text-sm text-orange-100">Est. LTCG Tax</p>
                 <p className="text-base font-bold">{formatINRCompact(result.estimatedLtcgTax)}</p>
               </div>
             </div>
@@ -268,7 +268,7 @@ export const SipCalculator: React.FC = () => {
             />
           </div>
 
-          <div className="rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-4 text-xs text-slate-700 dark:text-slate-300">
+          <div className="rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-4 text-sm text-slate-700 dark:text-slate-300">
             <strong>SEBI Standard Risk Disclaimer:</strong> Mutual Fund investments are subject to market risks, read all scheme related documents carefully. Projected returns are illustrative and not guaranteed.
           </div>
         </div>

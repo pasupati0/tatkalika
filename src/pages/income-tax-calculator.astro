@@ -2,7 +2,6 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { IncomeTaxCalculator } from '@/components/calculators/IncomeTaxCalculator';
 import FaqSection from '@/components/seo/FaqSection.astro';
-import RelatedTools from '@/components/seo/RelatedTools.astro';
 
 const faqs = [
   {
@@ -35,7 +34,7 @@ const faqs = [
 >
   <div class="mb-6">
     <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-      Income Tax Calculator (FY 2026-27 / Tax Year 2026-27)
+      Income Tax Calculator
     </h1>
     <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
       Side-by-side New vs. Old Tax Regime comparison under the Income-tax Act, 2025 (Finance Act 2026) for Resident Indians and NRIs.
@@ -66,5 +65,4 @@ const faqs = [
   </article>
 
   <FaqSection faqs={faqs} />
-  <RelatedTools currentId="income-tax" />
 </BaseLayout>

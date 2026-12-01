@@ -10,10 +10,19 @@ export type NriCategory =
   | 'indian_citizen_leaving_employment'
   | 'indian_citizen_or_pio_visiting';
 
+export type NriInputMode = 'travel_log' | 'manual_days';
 export type ResidentialStatusCode = 'ROR' | 'RNOR' | 'NRI';
+
+export interface ManualDayCounts {
+  currentFyDays: number;
+  prev4FyDays: number;
+  prev7FyDays: number;
+}
 
 export interface NriTrackerInput {
   targetFyStartYear: number; // e.g., 2026 for FY 2026-27 (Apr 1, 2026 – Mar 31, 2027)
+  inputMode?: NriInputMode;
+  manualDays?: ManualDayCounts;
   trips: IndiaTrip[];
   category: NriCategory;
   indianIncomeExceeds15L: boolean;
@@ -30,6 +39,7 @@ export interface FyDayCount {
 
 export interface NriTrackerResult {
   targetFyLabel: string;
+  inputMode: NriInputMode;
   currentFyDays: number;
   prev4FyDays: number;
   prev7FyDays: number;
@@ -39,7 +49,7 @@ export interface NriTrackerResult {
   statusFullName: string;
   reason: string;
   deemedResidentTriggered: boolean;
-  fyBreakdown: FyDayCount[]; // Target FY + preceding 7 FYs
+  fyBreakdown: FyDayCount[]; // Target FY + preceding 7 FYs (populated in travel_log mode)
   femaNote: string;
 }
 
@@ -60,14 +70,9 @@ function formatUtcDate(dt: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-/**
- * Returns Indian Financial Year start year for a given UTC date.
- * Apr 1, 2026 -> 2026 (FY 2026-27)
- * Mar 31, 2027 -> 2026 (FY 2026-27)
- */
 export function getFyStartYearForDate(dt: Date): number {
   const year = dt.getUTCFullYear();
-  const month = dt.getUTCMonth() + 1; // 1-12
+  const month = dt.getUTCMonth() + 1;
   return month >= 4 ? year : year - 1;
 }
 
@@ -76,10 +81,6 @@ export function formatFyLabel(startYear: number): string {
   return `FY ${startYear}-${nextShort}`;
 }
 
-/**
- * Counts unique calendar days in India per Financial Year.
- * Per CBDT rules, BOTH arrival date and departure date are counted as days in India.
- */
 export function countDaysPerFy(trips: IndiaTrip[]): Map<number, number> {
   const uniqueDaysByFy = new Map<number, Set<string>>();
 
@@ -88,7 +89,6 @@ export function countDaysPerFy(trips: IndiaTrip[]): Map<number, number> {
     const end = parseUtcDate(trip.departureDate);
     if (!start || !end || end < start) continue;
 
-    // Safety cap: max 10 years per single trip entry
     const diffDays = Math.round((end.getTime() - start.getTime()) / 86_400_000);
     if (diffDays > 3660) continue;
 
@@ -113,31 +113,40 @@ export function countDaysPerFy(trips: IndiaTrip[]): Map<number, number> {
 }
 
 export function evaluateNriResidentialStatus(input: NriTrackerInput): NriTrackerResult {
-  const fyCounts = countDaysPerFy(input.trips);
+  const inputMode: NriInputMode = input.inputMode ?? 'travel_log';
   const targetFy = input.targetFyStartYear;
 
-  const currentFyDays = fyCounts.get(targetFy) ?? 0;
-
+  let currentFyDays = 0;
   let prev4FyDays = 0;
-  for (let y = targetFy - 1; y >= targetFy - 4; y--) {
-    prev4FyDays += fyCounts.get(y) ?? 0;
-  }
-
   let prev7FyDays = 0;
-  for (let y = targetFy - 1; y >= targetFy - 7; y--) {
-    prev7FyDays += fyCounts.get(y) ?? 0;
-  }
-
   const fyBreakdown: FyDayCount[] = [];
-  for (let y = targetFy; y >= targetFy - 7; y--) {
-    fyBreakdown.push({
-      fyStartYear: y,
-      fyLabel: formatFyLabel(y),
-      daysInIndia: fyCounts.get(y) ?? 0,
-    });
+
+  if (inputMode === 'manual_days') {
+    currentFyDays = Math.max(0, Math.min(366, Math.round(input.manualDays?.currentFyDays ?? 0)));
+    prev4FyDays = Math.max(0, Math.min(1461, Math.round(input.manualDays?.prev4FyDays ?? 0)));
+    prev7FyDays = Math.max(
+      prev4FyDays,
+      Math.min(2557, Math.round(input.manualDays?.prev7FyDays ?? prev4FyDays))
+    );
+  } else {
+    const fyCounts = countDaysPerFy(input.trips);
+    currentFyDays = fyCounts.get(targetFy) ?? 0;
+
+    for (let y = targetFy - 1; y >= targetFy - 4; y--) {
+      prev4FyDays += fyCounts.get(y) ?? 0;
+    }
+    for (let y = targetFy - 1; y >= targetFy - 7; y--) {
+      prev7FyDays += fyCounts.get(y) ?? 0;
+    }
+    for (let y = targetFy; y >= targetFy - 7; y--) {
+      fyBreakdown.push({
+        fyStartYear: y,
+        fyLabel: formatFyLabel(y),
+        daysInIndia: fyCounts.get(y) ?? 0,
+      });
+    }
   }
 
-  // Determine applicable day threshold for triggering Resident status in current FY
   let applicableThresholdDays = 182;
   if (input.category === 'general') {
     applicableThresholdDays = prev4FyDays >= 365 ? 60 : 182;
@@ -158,7 +167,6 @@ export function evaluateNriResidentialStatus(input: NriTrackerInput): NriTracker
   let reason = '';
   let deemedResidentTriggered = false;
 
-  // Step 1: Check 182-day universal basic condition
   if (currentFyDays >= 182) {
     const isRor = input.residentYearsInPreceding10FYs >= 2 && prev7FyDays >= 730;
     if (isRor) {
@@ -168,7 +176,7 @@ export function evaluateNriResidentialStatus(input: NriTrackerInput): NriTracker
     } else {
       status = 'RNOR';
       statusFullName = 'Resident but Not Ordinarily Resident (RNOR)';
-      reason = `Stayed ${currentFyDays} days (≥ 182 days) in ${formatFyLabel(targetFy)}, but did not meet both ROR additional conditions (2/10 FY residency & 730 days in 7 FYs).`;
+      reason = `Stayed ${currentFyDays} days (≥ 182 days) in ${formatFyLabel(targetFy)}, but did not meet both ROR additional conditions (≥ 2 of 10 preceding FYs resident & ≥ 730 days in 7 preceding FYs).`;
     }
   } else if (
     input.category === 'general' &&
@@ -191,7 +199,6 @@ export function evaluateNriResidentialStatus(input: NriTrackerInput): NriTracker
     currentFyDays >= 120 &&
     prev4FyDays >= 365
   ) {
-    // 120-181 days + >₹15L Indian income -> Statutorily RNOR
     status = 'RNOR';
     statusFullName = 'Resident but Not Ordinarily Resident (RNOR)';
     reason = `Indian Citizen/PIO visiting India with Indian income > ₹15 lakh stayed ${currentFyDays} days (120–181 days) and ${prev4FyDays} days (≥ 365) in preceding 4 FYs — classified as RNOR under Section 6.`;
@@ -200,7 +207,6 @@ export function evaluateNriResidentialStatus(input: NriTrackerInput): NriTracker
     input.indianIncomeExceeds15L &&
     input.notLiableToTaxAbroad
   ) {
-    // Section 6(7) Deemed Residency (formerly Section 6(1A))
     deemedResidentTriggered = true;
     status = 'RNOR';
     statusFullName = 'Deemed Resident (RNOR under Section 6(7))';
@@ -218,6 +224,7 @@ export function evaluateNriResidentialStatus(input: NriTrackerInput): NriTracker
 
   return {
     targetFyLabel: formatFyLabel(targetFy),
+    inputMode,
     currentFyDays,
     prev4FyDays,
     prev7FyDays,

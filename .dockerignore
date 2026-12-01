@@ -1,39 +1,13 @@
-Git & version control
-
-.git
-.gitignore
-
-Dependencies & build artifacts (rebuilt cleanly inside container)
-
 node_modules
 dist
 .astro
-
-Testing & documentation
-
-coverage
-.vitest
-src//tests
-*.test.ts
-*.test.tsx
-vitest.config.ts
-README.md
-
-Environment & local secrets
-
+.git
+.gitignore
 .env
 .env.*
-
-Docker & CI files
-
-Dockerfile
-.dockerignore
-docker-compose*.yml
-
-Editor, IDE & OS files
-
-.vscode
-.idea
+coverage
+*.log
 .DS_Store
-Thumbs.db
-npm-debug.log*
+src/engines/__tests__
+vitest.config.ts
+README.md

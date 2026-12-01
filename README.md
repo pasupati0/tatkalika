@@ -1,2 +1,0 @@
-# tatkalika
-A Working Repo

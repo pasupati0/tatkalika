@@ -84,7 +84,7 @@ export const DataVaultControls: React.FC = () => {
       </div>
 
       {statusMsg && (
-        <p className="text-xs font-medium text-brand-700 dark:text-orange-300" role="status">
+        <p className="text-sm font-medium text-brand-700 dark:text-orange-300" role="status">
           {statusMsg}
         </p>
       )}

@@ -37,8 +37,8 @@ export default {
         ],
       },
       fontSize: {
-        // Strict typography floor: absolute minimum 12px (0.75rem), body/inputs/tables >= 14px (0.875rem)
-        xs: ['0.75rem', { lineHeight: '1.125rem' }],
+        // Strict typography floor: absolute minimum 14px (0.875rem) across the entire site
+        xs: ['0.875rem', { lineHeight: '1.35rem' }],
         sm: ['0.875rem', { lineHeight: '1.35rem' }],
         base: ['1rem', { lineHeight: '1.5rem' }],
         lg: ['1.125rem', { lineHeight: '1.75rem' }],

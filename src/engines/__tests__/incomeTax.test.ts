@@ -23,7 +23,7 @@ const baseInput = {
 };
 
 describe('Income Tax Engine (FY 2026-27 / Income-tax Act, 2025)', () => {
-  it('gives ZERO tax for salaried resident earning ₹12.75L under New Regime (₹75k std ded + Sec 157 rebate)', () => {
+  it('gives ZERO tax for salaried resident earning ₹12.75L under New Regime (₹75k std ded + rebate)', () => {
     const res = calculateIncomeTaxFY2627(baseInput);
     expect(res.newRegime.standardDeduction).toBe(75_000);
     expect(res.newRegime.taxableIncome).toBe(1_200_000);
@@ -32,38 +32,64 @@ describe('Income Tax Engine (FY 2026-27 / Income-tax Act, 2025)', () => {
     expect(res.newRegime.totalTaxPayable).toBe(0);
   });
 
-  it('applies marginal relief for resident slightly above ₹12L taxable income', () => {
+  it('excludes flat-rate capital gains & VDA from resident rebate and applies exact flat rates', () => {
     const res = calculateIncomeTaxFY2627({
       ...baseInput,
-      grossSalary: 1_285_000, // Taxable = ₹12,10,000; Slab tax = ₹61,500; Excess over 12L = ₹10,000
+      grossSalary: 875_000, // Normal taxable = ₹8L (slab tax ₹20k -> fully rebated)
+      specialIncome: {
+        stcgEquity20: 100_000, // 20% = ₹20,000
+        ltcgEquity12_5: 225_000, // ₹1.25L exempt -> 12.5% on ₹1L = ₹12,500
+        ltcgOther12_5: 100_000, // 12.5% = ₹12,500
+        vdaCrypto30: 50_000, // 30% = ₹15,000
+        winnings30: 0,
+      },
     });
-    expect(res.newRegime.taxableIncome).toBe(1_210_000);
-    expect(res.newRegime.taxAfterRebate).toBe(10_000);
-    expect(res.newRegime.totalTaxPayable).toBeCloseTo(10_400, 2); // +4% cess
+    expect(res.specialTaxBreakdown.stcgEquityTax).toBe(20_000);
+    expect(res.specialTaxBreakdown.ltcgEquityExemption).toBe(125_000);
+    expect(res.specialTaxBreakdown.ltcgEquityTax).toBe(12_500);
+    expect(res.specialTaxBreakdown.ltcgOtherTax).toBe(12_500);
+    expect(res.specialTaxBreakdown.vdaCryptoTax).toBe(15_000);
+    expect(res.specialTaxBreakdown.totalSpecialRateTax).toBe(60_000);
+    // Normal slab tax ₹20k is rebated, but ₹60k flat-rate tax + 4% cess = ₹62,400 remains payable
+    expect(res.newRegime.rebateAmount).toBe(20_000);
+    expect(res.newRegime.totalTaxPayable).toBeCloseTo(62_400, 2);
   });
 
-  it('disables Section 157 rebate for Non-Resident (NRI) and computes NRO TDS vs exempt NRE', () => {
+  it('disables rebate for NRI and applies DTAA flat treaty rate when lower than domestic slab', () => {
     const res = calculateIncomeTaxFY2627({
       ...baseInput,
-      grossSalary: 1_000_000,
-      nroInterestIncome: 200_000,
-      nreInterestIncome: 500_000,
+      grossSalary: 2_500_000, // Already in 30% slab
+      nroInterestIncome: 500_000,
+      nreInterestIncome: 400_000,
       residentialStatus: 'nri',
+      dtaa: {
+        enabled: true,
+        countryCode: 'UAE',
+        treatyInterestRate: 12.5,
+      },
     });
-    expect(res.nriSummary.section157RebateAllowed).toBe(false);
-    expect(res.newRegime.rebateAmount).toBe(0);
-    expect(res.newRegime.totalTaxPayable).toBeGreaterThan(0);
-    expect(res.nriSummary.nreInterestExempt).toBe(500_000);
-    expect(res.nriSummary.nroTdsBase30Percent).toBe(60_000);
-    expect(res.nriSummary.dtaaReliefEligible).toBe(true);
+    expect(res.nriSummary.section156RebateAllowed).toBe(false);
+    expect(res.nriSummary.dtaaEnabled).toBe(true);
+    // 12.5% flat DTAA on ₹5L = ₹62,500 (no cess) vs 30%+4% = 31.2% = ₹1,56,000 domestic
+    expect(res.nriSummary.nroTdsWithDtaa).toBe(62_500);
+    expect(res.nriSummary.nroTdsSavedByDtaa).toBeCloseTo(156_000 - 62_500, 2);
+    expect(res.newRegime.dtaaFlatNroTax).toBe(62_500);
+    expect(res.newRegime.dtaaTaxSaved).toBeGreaterThan(80_000);
   });
 
-  it('caps New Regime surcharge at 25% vs Old Regime 37% above ₹5 Cr', () => {
+  it('caps surcharge on equity STCG/LTCG at 15% even when total income exceeds ₹5 Cr', () => {
     const res = calculateIncomeTaxFY2627({
       ...baseInput,
-      grossSalary: 60_000_000,
+      grossSalary: 0,
+      specialIncome: {
+        stcgEquity20: 60_000_000, // ₹6 Cr -> 20% = ₹1.2 Cr; surcharge capped at 15% = ₹18L
+        ltcgEquity12_5: 0,
+        ltcgOther12_5: 0,
+        vdaCrypto30: 0,
+        winnings30: 0,
+      },
     });
-    expect(res.newRegime.surchargeRate).toBe(25);
-    expect(res.oldRegime.surchargeRate).toBe(37);
+    expect(res.newRegime.surchargeBeforeRelief).toBeCloseTo(1_800_000, 2);
+    expect(res.oldRegime.surchargeBeforeRelief).toBeCloseTo(1_800_000, 2);
   });
 });

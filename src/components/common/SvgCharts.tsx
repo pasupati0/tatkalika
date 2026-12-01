@@ -19,8 +19,8 @@ export const SvgDonutChart: React.FC<{
   let cumulativePercent = 0;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6">
-      <div className="relative w-44 h-44 shrink-0">
+    <div className="flex flex-col items-center gap-5 w-full min-w-0">
+      <div className="relative w-48 h-48 shrink-0">
         <svg viewBox="0 0 180 180" className="w-full h-full -rotate-90" role="img" aria-label={centerLabel}>
           <circle
             cx="90"
@@ -52,31 +52,33 @@ export const SvgDonutChart: React.FC<{
               );
             })}
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">{centerLabel}</span>
-          <span className="text-base font-bold tabular-nums text-slate-900 dark:text-white mt-0.5">
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+          <span className="text-sm font-medium text-slate-600 dark:text-slate-400 leading-tight">{centerLabel}</span>
+          <span className="text-base font-bold tabular-nums text-slate-900 dark:text-white mt-0.5 whitespace-nowrap">
             {centerValue}
           </span>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 w-full">
+      <div className="flex flex-col gap-2.5 w-full min-w-0">
         {slices.map((slice, idx) => {
           const pct = total > 0 ? (Math.max(0, slice.value) / total) * 100 : 0;
           return (
-            <div key={idx} className="flex items-center justify-between gap-3 text-sm">
-              <div className="flex items-center gap-2.5">
+            <div key={idx} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-sm min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 <span
                   className="w-3.5 h-3.5 rounded-sm shrink-0"
                   style={{ backgroundColor: slice.color }}
                 />
-                <span className="text-slate-700 dark:text-slate-300 font-medium">{slice.label}</span>
+                <span className="text-slate-700 dark:text-slate-300 font-medium truncate">
+                  {slice.label}
+                </span>
               </div>
-              <div className="text-right tabular-nums">
+              <div className="text-right tabular-nums whitespace-nowrap shrink-0">
                 <span className="font-bold text-slate-900 dark:text-white">
                   {formatINRCompact(slice.value)}
                 </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400 ml-1.5">
+                <span className="text-sm text-slate-500 dark:text-slate-400 ml-1">
                   ({pct.toFixed(1)}%)
                 </span>
               </div>
@@ -102,10 +104,10 @@ export const SvgGrowthAreaChart: React.FC<{
 
   const width = 640;
   const height = 240;
-  const padL = 62;
+  const padL = 78;
   const padR = 16;
   const padT = 16;
-  const padB = 34;
+  const padB = 38;
 
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
@@ -169,7 +171,7 @@ export const SvgGrowthAreaChart: React.FC<{
                 y={y + 4}
                 textAnchor="end"
                 className="fill-slate-600 dark:fill-slate-400"
-                fontSize="12"
+                fontSize="14"
               >
                 {formatINRCompact(val)}
               </text>
@@ -184,7 +186,7 @@ export const SvgGrowthAreaChart: React.FC<{
         <path d={investedLine} fill="none" stroke="#64748B" strokeWidth="2" strokeDasharray="5 3" />
 
         {/* X Axis Labels */}
-        <text x={padL} y={height - 8} className="fill-slate-600 dark:fill-slate-400" fontSize="12">
+        <text x={padL} y={height - 8} className="fill-slate-600 dark:fill-slate-400" fontSize="14">
           Yr 1
         </text>
         {maxYear > 2 && (
@@ -193,7 +195,7 @@ export const SvgGrowthAreaChart: React.FC<{
             y={height - 8}
             textAnchor="middle"
             className="fill-slate-600 dark:fill-slate-400"
-            fontSize="12"
+            fontSize="14"
           >
             Yr {Math.round(maxYear / 2)}
           </text>
@@ -203,13 +205,13 @@ export const SvgGrowthAreaChart: React.FC<{
           y={height - 8}
           textAnchor="end"
           className="fill-slate-600 dark:fill-slate-400"
-          fontSize="12"
+          fontSize="14"
         >
           Yr {maxYear}
         </text>
       </svg>
 
-      <div className="flex flex-wrap items-center justify-center gap-5 mt-2 text-xs text-slate-600 dark:text-slate-300">
+      <div className="flex flex-wrap items-center justify-center gap-5 mt-2 text-sm text-slate-600 dark:text-slate-300">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-sm bg-brand-600 inline-block" /> {valueLabel}
         </span>

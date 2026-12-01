@@ -5,7 +5,7 @@ import {
   calculateRemittance,
 } from '../remittance';
 
-describe('INR Currency & Remittance Engine (RBI LRS + Rule 32(2)(b) + FY 2026-27 TCS)', () => {
+describe('Remittance Engine (RBI LRS + Rule 32(2)(b) + FY 2026-27 TCS)', () => {
   it('computes Rule 32(2)(b) CGST slabbed forex GST including min ₹45 and max ₹10,800 cap', () => {
     expect(calculateRule32ForexGst(10_000)).toBe(45); // Minimum ₹45
     expect(calculateRule32ForexGst(100_000)).toBeCloseTo(180, 2);

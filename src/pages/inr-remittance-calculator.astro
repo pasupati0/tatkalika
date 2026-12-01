@@ -2,7 +2,6 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { RemittanceCalculator } from '@/components/calculators/RemittanceCalculator';
 import FaqSection from '@/components/seo/FaqSection.astro';
-import RelatedTools from '@/components/seo/RelatedTools.astro';
 
 const faqs = [
   {
@@ -80,5 +79,4 @@ const faqs = [
   </article>
 
   <FaqSection faqs={faqs} />
-  <RelatedTools currentId="remittance" />
 </BaseLayout>

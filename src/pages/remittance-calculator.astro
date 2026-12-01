@@ -1,0 +1,82 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { RemittanceCalculator } from '@/components/calculators/RemittanceCalculator';
+import FaqSection from '@/components/seo/FaqSection.astro';
+
+const faqs = [
+  {
+    question: 'What are the Finance Act 2026 LRS TCS rates effective 1 April 2026?',
+    answer:
+      'Under Section 394(1) of the Income-tax Act, 2025: Education via Sec 80E loan is 0%; Self-funded Education or Medical Treatment is 0% up to ₹10 lakh and 2% above; Overseas Tour Packages attract 2% from ₹1; Investments, Gifts, Property & other LRS attract 0% up to ₹10 lakh and 20% above.',
+  },
+  {
+    question: 'How is GST calculated on foreign currency conversion under Rule 32(2)(b)?',
+    answer:
+      'Rule 32(2)(b) of CGST Rules levies 18% GST on a slabbed deemed value: 0.18% up to ₹1 lakh (minimum ₹45), ₹180 + 0.09% from ₹1L to ₹10L, and ₹990 + 0.018% above ₹10L capped at ₹10,800.',
+  },
+  {
+    question: 'Is TCS an extra cost or can I get it back?',
+    answer:
+      'TCS (Tax Collected at Source) is not a permanent fee—it is deposited against your PAN (visible in Form 26AS / AIS) and can be adjusted against your income tax liability or claimed as a refund when filing your ITR.',
+  },
+];
+---
+
+<BaseLayout
+  title="Remittance Calculator India (RBI LRS, Rule 32 Forex GST & FY 2026-27 TCS) — Ganaka"
+  description="Calculate outward international money transfer costs from India: Bank FX spread, SWIFT wire fee + 18% GST, Rule 32(2)(b) forex GST, RBI $250,000 LRS cap tracker, and Section 394(1) FY 2026-27 TCS."
+  canonicalPath="/remittance-calculator"
+  breadcrumbs={[
+    { name: 'Home', url: '/' },
+    { name: 'Remittance Calculator', url: '/remittance-calculator' },
+  ]}
+  faqs={faqs}
+>
+  <div class="mb-6">
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+      Remittance Calculator
+    </h1>
+    <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">
+      Analyze hidden bank FX markups, Rule 32(2)(b) slabbed forex GST, cumulative $250,000 RBI LRS usage, and Section 394(1) TCS.
+    </p>
+  </div>
+
+  <RemittanceCalculator client:load />
+
+  <article class="mt-10 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-6 shadow-sm space-y-4 overflow-x-auto">
+    <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Section 394(1) LRS TCS Schedule (w.e.f. 1 April 2026)</h2>
+    <table class="w-full min-w-[440px] text-left border-collapse">
+      <thead>
+        <tr class="border-b border-orange-200 dark:border-slate-700">
+          <th class="py-2 pr-4">Remittance Purpose</th>
+          <th class="py-2 pr-4">Up to ₹10,00,000 / FY</th>
+          <th class="py-2">Above ₹10,00,000 / FY</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+        <tr>
+          <td class="py-2 pr-4">Education via Section 80E Loan</td>
+          <td class="py-2 pr-4 font-semibold">0%</td>
+          <td class="py-2 font-semibold">0%</td>
+        </tr>
+        <tr>
+          <td class="py-2 pr-4">Self-Funded Education or Medical Treatment</td>
+          <td class="py-2 pr-4 font-semibold">0%</td>
+          <td class="py-2 font-semibold">2%</td>
+        </tr>
+        <tr>
+          <td class="py-2 pr-4">Overseas Tour Package</td>
+          <td class="py-2 pr-4 font-semibold">2% (from ₹1)</td>
+          <td class="py-2 font-semibold">2%</td>
+        </tr>
+        <tr>
+          <td class="py-2 pr-4">Investments, Gifts, Property &amp; Other LRS</td>
+          <td class="py-2 pr-4 font-semibold">0%</td>
+          <td class="py-2 font-semibold">20%</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
+
+  <FaqSection faqs={faqs} />
+</BaseLayout>

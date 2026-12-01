@@ -8,14 +8,11 @@ export interface ShowcaseCreative {
   targetUrl?: string;
   newTab?: boolean;
   altText: string;
-  // For 'image' or 'video'
   src?: string;
   mobileSrc?: string;
   width?: number;
   height?: number;
-  // For 'html' or 'widget'
   markup?: string;
-  // Route visibility: omit or ['*'] to show on all routes
   routes?: string[];
   excludeRoutes?: string[];
 }
@@ -29,12 +26,12 @@ export interface ShowcaseConfigMap {
 export const SHOWCASE_CONFIG: ShowcaseConfigMap = {
   'top-strip': [
     {
-      id: 'house-top-fy2627',
+      id: 'house-top-contact',
       kind: 'image',
       weight: 100,
-      targetUrl: '/income-tax-calculator',
+      targetUrl: 'mailto:pasupati@zohomail.in?subject=Ganaka%20Showcase%20Inquiry',
       newTab: false,
-      altText: 'Ganaka FY 2026-27 Income Tax Calculator — New vs Old Regime Comparison',
+      altText: 'Partner with Ganaka — Email pasupati@zohomail.in',
       src: '/media/showcase/top-strip-house.svg',
       width: 970,
       height: 90,
@@ -43,12 +40,12 @@ export const SHOWCASE_CONFIG: ShowcaseConfigMap = {
   ],
   'rail-panel': [
     {
-      id: 'house-rail-nri',
+      id: 'house-rail-contact',
       kind: 'image',
       weight: 100,
-      targetUrl: '/nri-status-tracker',
+      targetUrl: 'mailto:pasupati@zohomail.in?subject=Ganaka%20Sidebar%20Inquiry',
       newTab: false,
-      altText: 'Ganaka NRI Residential Status & Day Tracker for Section 6 Compliance',
+      altText: 'Partner with Ganaka — Email pasupati@zohomail.in',
       src: '/media/showcase/rail-panel-house.svg',
       width: 300,
       height: 600,
@@ -57,12 +54,12 @@ export const SHOWCASE_CONFIG: ShowcaseConfigMap = {
   ],
   'footer-strip': [
     {
-      id: 'house-footer-privacy',
+      id: 'house-footer-contact',
       kind: 'image',
       weight: 100,
-      targetUrl: '/',
+      targetUrl: 'mailto:pasupati@zohomail.in?subject=Ganaka%20Footer%20Inquiry',
       newTab: false,
-      altText: 'Ganaka Local-First Finance Suite — Zero Data Leaves Your Device',
+      altText: 'Partner with Ganaka — Email pasupati@zohomail.in',
       src: '/media/showcase/footer-strip-house.svg',
       width: 970,
       height: 90,
@@ -85,7 +82,6 @@ export function selectShowcaseCreative(
   if (eligible.length === 0) return null;
   if (eligible.length === 1) return eligible[0];
 
-  // Deterministic weighted pick at static build time based on route hash
   const totalWeight = eligible.reduce((sum, item) => sum + Math.max(1, item.weight), 0);
   let hash = 0;
   for (let i = 0; i < currentRoute.length; i++) {

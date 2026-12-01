@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateEmi, computeStandardEmi } from '../emi';
+import { calculateEmi, calculateNoCostEmi, computeStandardEmi } from '../emi';
 
 describe('EMI Engine (RBI KFS Compliant)', () => {
   it('computes accurate reducing-balance monthly EMI', () => {
@@ -59,5 +59,33 @@ describe('EMI Engine (RBI KFS Compliant)', () => {
     });
     expect(hiked.actualTotalInterest).toBeGreaterThan(baseline.actualTotalInterest);
     expect(hiked.monthlySchedule[24].appliedRate).toBe(10.0);
+  });
+});
+
+
+describe('No-Cost EMI Engine (Indian Bank Mechanism)', () => {
+  it('computes upfront discount equal to total bank interest plus 18% GST on interest and processing fee', () => {
+    // ₹60,000 phone on 6-month No-Cost EMI at 15% p.a. bank rate + ₹199 processing fee
+    const res = calculateNoCostEmi({
+      productPrice: 60_000,
+      bankAnnualRate: 15,
+      tenureMonths: 6,
+      processingFeeType: 'flat',
+      processingFeeValue: 199,
+    });
+
+    expect(res.baseMonthlyEmi).toBeCloseTo(10_000, 2);
+    expect(res.upfrontDiscount).toBeCloseTo(res.totalInterestChargedByBank, 1);
+    expect(res.discountedPrincipal + res.upfrontDiscount).toBeCloseTo(60_000, 2);
+    expect(res.totalGstOnInterest).toBeCloseTo(res.totalInterestChargedByBank * 0.18, 2);
+    expect(res.processingFeeAmount).toBe(199);
+    expect(res.processingFeeGst).toBeCloseTo(35.82, 2);
+    expect(res.extraCostOverCashPrice).toBeCloseTo(
+      res.totalGstOnInterest + res.totalProcessingCharges,
+      1
+    );
+    expect(res.effectiveAnnualCostApr).toBeGreaterThan(0);
+    expect(res.monthlySchedule.length).toBe(6);
+    expect(res.monthlySchedule[5].closingBalance).toBeCloseTo(0, 2);
   });
 });
