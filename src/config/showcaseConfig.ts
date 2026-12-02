@@ -8,8 +8,11 @@ export interface ShowcaseCreative {
   targetUrl?: string;
   newTab?: boolean;
   altText: string;
-  src?: string;
+  // Standard IAB breakpoint assets
+  desktopSrc?: string;
+  tabletSrc?: string;
   mobileSrc?: string;
+  src?: string;
   width?: number;
   height?: number;
   markup?: string;
@@ -29,10 +32,12 @@ export const SHOWCASE_CONFIG: ShowcaseConfigMap = {
       id: 'house-top-contact',
       kind: 'image',
       weight: 100,
-      targetUrl: 'mailto:pasupati@zohomail.in?subject=Ganaka%20Showcase%20Inquiry',
+      targetUrl: 'mailto:pasupati@zohomail.in?subject=Ganaka%20Top%20Placement%20Inquiry',
       newTab: false,
       altText: 'Partner with Ganaka — Email pasupati@zohomail.in',
-      src: '/media/showcase/top-strip-house.svg',
+      desktopSrc: '/media/showcase/top-strip-desktop.svg', // 970x90 (Large Leaderboard)
+      tabletSrc: '/media/showcase/top-strip-tablet.svg',   // 728x90 (Leaderboard)
+      mobileSrc: '/media/showcase/top-strip-mobile.svg',   // 320x100 (Large Mobile)
       width: 970,
       height: 90,
       routes: ['*'],
@@ -46,7 +51,8 @@ export const SHOWCASE_CONFIG: ShowcaseConfigMap = {
       targetUrl: 'mailto:pasupati@zohomail.in?subject=Ganaka%20Sidebar%20Inquiry',
       newTab: false,
       altText: 'Partner with Ganaka — Email pasupati@zohomail.in',
-      src: '/media/showcase/rail-panel-house.svg',
+      desktopSrc: '/media/showcase/rail-panel-desktop.svg', // 300x600 (Half Page)
+      tabletSrc: '/media/showcase/rail-panel-tablet.svg',   // 160x600 (Wide Skyscraper)
       width: 300,
       height: 600,
       routes: ['*'],
@@ -60,7 +66,9 @@ export const SHOWCASE_CONFIG: ShowcaseConfigMap = {
       targetUrl: 'mailto:pasupati@zohomail.in?subject=Ganaka%20Footer%20Inquiry',
       newTab: false,
       altText: 'Partner with Ganaka — Email pasupati@zohomail.in',
-      src: '/media/showcase/footer-strip-house.svg',
+      desktopSrc: '/media/showcase/footer-strip-desktop.svg', // 970x90 (Large Leaderboard)
+      tabletSrc: '/media/showcase/footer-strip-tablet.svg',   // 728x90 (Leaderboard)
+      mobileSrc: '/media/showcase/footer-strip-mobile.svg',   // 300x250 (Medium Rectangle)
       width: 970,
       height: 90,
       routes: ['*'],

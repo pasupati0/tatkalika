@@ -16,6 +16,7 @@ interface Props {
   appCategory?: string;
   breadcrumbs?: BreadcrumbItem[];
   faqs?: FaqEntry[];
+  noindex?: boolean;
 }
 
 const {
@@ -25,10 +26,12 @@ const {
   appCategory = 'FinanceApplication',
   breadcrumbs = [],
   faqs = [],
+  noindex = false,
 } = Astro.props;
 
 const siteBase = 'https://ganaka.in';
 const canonicalUrl = canonicalPath === '/' ? `${siteBase}/` : `${siteBase}${canonicalPath}`;
+const ogImageUrl = `${siteBase}/og-image.png`;
 
 const graph: Record<string, unknown>[] = [
   {
@@ -88,6 +91,10 @@ const jsonLd = JSON.stringify({
 
 <title>{title}</title>
 <meta name="description" content={description} />
+<meta
+  name="robots"
+  content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+/>
 <link rel="canonical" href={canonicalUrl} />
 
 <meta property="og:type" content="website" />
@@ -96,9 +103,14 @@ const jsonLd = JSON.stringify({
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Ganaka — Indian Personal Finance, Tax & NRI Calculators" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
 
-<script type="application/ld+json" set:html={jsonLd} />
+{!noindex && <script type="application/ld+json" set:html={jsonLd} />}

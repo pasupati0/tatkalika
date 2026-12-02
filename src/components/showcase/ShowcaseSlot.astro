@@ -9,61 +9,73 @@ interface Props {
 const { placement, currentRoute = '/' } = Astro.props;
 const creative = selectShowcaseCreative(placement, currentRoute);
 
-const containerClassMap: Record<PlacementKey, string> = {
-  'top-strip': 'gmk-top-strip w-full max-w-[970px] mx-auto flex items-center justify-center',
-  'rail-panel': 'gmk-rail-panel w-full flex items-start justify-center',
-  'footer-strip': 'gmk-footer-strip w-full max-w-[970px] mx-auto flex items-center justify-center',
+// Exact IAB standard container sizes across Mobile, Tablet (md: >=768px), and Desktop (xl: >=1280px)
+const frameClassMap: Record<PlacementKey, string> = {
+  'top-strip':
+    'gmk-top-strip mx-auto max-w-full w-[320px] h-[100px] md:w-[728px] md:h-[90px] xl:w-[970px] xl:h-[90px]',
+  'rail-panel':
+    'gmk-rail-panel mx-auto max-w-full md:w-[160px] md:h-[600px] xl:w-[300px] xl:h-[600px]',
+  'footer-strip':
+    'gmk-footer-strip mx-auto max-w-full w-[300px] h-[250px] md:w-[728px] md:h-[90px] xl:w-[970px] xl:h-[90px]',
 };
+
+const fallbackSrc =
+  creative?.mobileSrc ?? creative?.tabletSrc ?? creative?.desktopSrc ?? creative?.src;
 ---
 
 {creative && (
   <div
-    class={containerClassMap[placement]}
+    class={frameClassMap[placement]}
     data-slot-region={placement}
     aria-label="Featured Ganaka Resource"
+    transition:persist={`gmk-${placement}`}
   >
-    {creative.kind === 'image' && creative.src && (
+    {creative.kind === 'image' && fallbackSrc && (
       <a
         href={creative.targetUrl ?? '/'}
         target={creative.newTab ? '_blank' : undefined}
         rel={creative.newTab ? 'noopener noreferrer' : undefined}
-        class="block w-full overflow-hidden rounded-xl border border-orange-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-shadow"
+        class="block w-full h-full overflow-hidden rounded-xl border border-orange-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-shadow"
       >
-        <img
-          src={creative.src}
-          alt={creative.altText}
-          width={creative.width ?? 970}
-          height={creative.height ?? 90}
-          loading={placement === 'top-strip' ? 'eager' : 'lazy'}
-          decoding="async"
-          class="w-full h-auto block object-cover"
-        />
+        <picture class="block w-full h-full">
+          {creative.desktopSrc && (
+            <source media="(min-width: 1280px)" srcset={creative.desktopSrc} />
+          )}
+          {creative.tabletSrc && (
+            <source media="(min-width: 768px)" srcset={creative.tabletSrc} />
+          )}
+          <img
+            src={fallbackSrc}
+            alt={creative.altText}
+            loading={placement === 'top-strip' ? 'eager' : 'lazy'}
+            decoding="async"
+            class="w-full h-full block object-contain"
+          />
+        </picture>
       </a>
     )}
 
-    {creative.kind === 'video' && creative.src && (
+    {creative.kind === 'video' && (creative.desktopSrc || creative.src) && (
       <a
         href={creative.targetUrl ?? '/'}
         target={creative.newTab ? '_blank' : undefined}
         rel={creative.newTab ? 'noopener noreferrer' : undefined}
-        class="block w-full overflow-hidden rounded-xl border border-orange-200/80 dark:border-slate-700/80 shadow-sm"
+        class="block w-full h-full overflow-hidden rounded-xl border border-orange-200/80 dark:border-slate-700/80 shadow-sm"
       >
         <video
-          src={creative.src}
-          width={creative.width ?? 970}
-          height={creative.height ?? 90}
+          src={creative.desktopSrc ?? creative.src}
           autoplay
           muted
           loop
           playsinline
           aria-label={creative.altText}
-          class="w-full h-auto block"
+          class="w-full h-full block object-cover"
         />
       </a>
     )}
 
     {(creative.kind === 'html' || creative.kind === 'widget') && creative.markup && (
-      <div class="w-full overflow-hidden rounded-xl" set:html={creative.markup} />
+      <div class="w-full h-full overflow-hidden rounded-xl" set:html={creative.markup} />
     )}
   </div>
 )}

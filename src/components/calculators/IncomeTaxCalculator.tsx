@@ -133,7 +133,7 @@ export const IncomeTaxCalculator: React.FC = () => {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="tax-age" className="block font-semibold mb-1">Age Category</label>
             <select
@@ -160,7 +160,7 @@ export const IncomeTaxCalculator: React.FC = () => {
         </div>
 
         {/* Normal Slab Income Fields */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="tax-sal" className="block font-semibold mb-1">Gross Annual Salary (₹)</label>
             <input
@@ -190,7 +190,7 @@ export const IncomeTaxCalculator: React.FC = () => {
         {/* NRI Specific Interest & DTAA Treaty Inputs */}
         {isNri && (
           <div className="space-y-4 p-4 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-800">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="tax-nro" className="block font-semibold text-amber-950 dark:text-amber-200 mb-1">
                   NRO Account Interest (₹ — Taxable)
@@ -233,7 +233,7 @@ export const IncomeTaxCalculator: React.FC = () => {
               </label>
 
               {safeDtaa.enabled && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="dtaa-country" className="block font-semibold text-amber-950 dark:text-amber-200 mb-1">
                       Country of Residence
@@ -286,7 +286,7 @@ export const IncomeTaxCalculator: React.FC = () => {
               Taxed at fixed statutory rates under both regimes. Equity/Property CG surcharge is capped at 15%.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="sp-stcg" className="block font-semibold mb-1">
                 Equity STCG — 20% Flat (₹)
@@ -365,7 +365,7 @@ export const IncomeTaxCalculator: React.FC = () => {
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
             Old Regime Deductions &amp; Exemptions
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="tax-80c" className="block font-semibold mb-1">Section 80C (Max ₹1.5L)</label>
               <input
@@ -432,7 +432,7 @@ export const IncomeTaxCalculator: React.FC = () => {
               </button>
 
               {showHra && (
-                <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-brand-50/60 dark:bg-slate-900 border border-orange-200/70 dark:border-slate-700">
+                <div className="mt-3 grid items-end grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-brand-50/60 dark:bg-slate-900 border border-orange-200/70 dark:border-slate-700">
                   <div>
                     <label htmlFor="hra-basic" className="block text-sm font-semibold mb-1">Basic + DA (Annual ₹)</label>
                     <input

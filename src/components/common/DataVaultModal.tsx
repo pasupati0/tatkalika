@@ -4,6 +4,7 @@ import {
   importAllGanakaData,
   clearAllGanakaData,
 } from '@/hooks/useLocalStore';
+import { formatDateIN } from '@/utils/formatters';
 
 export const DataVaultControls: React.FC = () => {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -15,7 +16,7 @@ export const DataVaultControls: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `ganaka-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `ganaka-backup-${formatDateIN(new Date().toISOString().slice(0, 10), '-')}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

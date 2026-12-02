@@ -64,7 +64,7 @@ export const SipCalculator: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid items-end grid-cols-2 gap-4">
             <div>
               <label htmlFor="sip-amt" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                 SIP Installment (₹)
@@ -110,7 +110,7 @@ export const SipCalculator: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid items-end grid-cols-2 gap-4">
             <div>
               <div className="flex justify-between mb-1">
                 <label htmlFor="sip-return" className="font-semibold text-slate-700 dark:text-slate-200">
@@ -153,7 +153,7 @@ export const SipCalculator: React.FC = () => {
           </div>
 
           {/* Step-Up Controls */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-100 dark:border-slate-700">
+          <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-100 dark:border-slate-700">
             <div>
               <label htmlFor="sip-step-type" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                 Annual Step-Up Mode

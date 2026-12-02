@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 600" width="160" height="600" role="img" aria-label="Partner with Ganaka — Email pasupati@zohomail.in">
+  <defs>
+    <linearGradient id="gRailT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="600" rx="12" fill="url(#gRailT)" stroke="#334155" stroke-width="1.5"/>
+  <rect x="14" y="26" width="132" height="30" rx="15" fill="#EA580C"/>
+  <text x="80" y="46" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="14" font-weight="700">PARTNER</text>
+  <text x="80" y="106" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="18" font-weight="800">Advertise</text>
+  <text x="80" y="132" text-anchor="middle" fill="#FB923C" font-family="system-ui,sans-serif" font-size="18" font-weight="800">on Ganaka</text>
+  <text x="80" y="180" text-anchor="middle" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="14">Reach Indian</text>
+  <text x="80" y="202" text-anchor="middle" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="14">finance, tax</text>
+  <text x="80" y="224" text-anchor="middle" fill="#CBD5E1" font-family="system-ui,sans-serif" font-size="14">&amp; NRI users.</text>
+  <rect x="20" y="260" width="120" height="1" fill="#334155"/>
+  <text x="80" y="302" text-anchor="middle" fill="#FDBA74" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Direct Slots</text>
+  <text x="80" y="334" text-anchor="middle" fill="#FDBA74" font-family="system-ui,sans-serif" font-size="14" font-weight="700">High Intent</text>
+  <text x="80" y="366" text-anchor="middle" fill="#FDBA74" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Zero Clutter</text>
+  <text x="80" y="438" text-anchor="middle" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="14">Email:</text>
+  <text x="80" y="462" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="14" font-weight="700">pasupati@</text>
+  <text x="80" y="482" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="14" font-weight="700">zohomail.in</text>
+  <rect x="14" y="514" width="132" height="44" rx="10" fill="#EA580C"/>
+  <text x="80" y="541" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Contact →</text>
+</svg>

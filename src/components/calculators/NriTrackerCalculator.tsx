@@ -7,6 +7,7 @@ import {
   type NriTrackerInput,
 } from '@/engines/nriTracker';
 import { useLocalStore } from '@/hooks/useLocalStore';
+import { formatDateIN } from '@/utils/formatters';
 
 const DEFAULT_NRI_STATE: NriTrackerInput = {
   targetFyStartYear: 2026,
@@ -103,7 +104,7 @@ export const NriTrackerCalculator: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="nri-fy" className="block font-semibold mb-1">Target Financial Year</label>
               <select
@@ -132,7 +133,7 @@ export const NriTrackerCalculator: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="nri-res10" className="block font-semibold mb-1">
                 Resident Years in Preceding 10 FYs (0–10)
@@ -220,7 +221,7 @@ export const NriTrackerCalculator: React.FC = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid items-end grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label htmlFor="trip-arr" className="block text-sm font-semibold mb-1">Arrival Date</label>
                   <input
@@ -274,7 +275,7 @@ export const NriTrackerCalculator: React.FC = () => {
                     <div key={t.id} className="py-2.5 flex items-center justify-between gap-3">
                       <div>
                         <p className="font-semibold text-slate-900 dark:text-white tabular-nums">
-                          {t.arrivalDate} → {t.departureDate}
+                          {formatDateIN(t.arrivalDate)} → {formatDateIN(t.departureDate)}
                         </p>
                         <p className="text-sm text-slate-500 dark:text-slate-400">{t.note}</p>
                       </div>
@@ -298,7 +299,7 @@ export const NriTrackerCalculator: React.FC = () => {
                   Enter your total days stayed in India directly if you already know your counts from passport stamps.
                 </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid items-end grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label htmlFor="man-curr" className="block font-semibold mb-1">
                     {result.targetFyLabel} Days (0–366)

@@ -59,3 +59,18 @@ export function downloadCSV(
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+export function formatDateIN(isoDate: string, separator: '/' | '-' = '/'): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate.trim());
+  if (match) {
+    return `${match[3]}${separator}${match[2]}${separator}${match[1]}`;
+  }
+  const parsed = new Date(isoDate);
+  if (!Number.isNaN(parsed.getTime())) {
+    const dd = String(parsed.getDate()).padStart(2, '0');
+    const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+    const yyyy = parsed.getFullYear();
+    return `${dd}${separator}${mm}${separator}${yyyy}`;
+  }
+  return isoDate;
+}

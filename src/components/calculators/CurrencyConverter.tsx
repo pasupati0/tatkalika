@@ -13,7 +13,7 @@ import {
   type FxCurrencyMeta,
 } from '@/engines/currency';
 import { useLocalStore } from '@/hooks/useLocalStore';
-import { formatINR, formatNumberIN } from '@/utils/formatters';
+import { formatDateIN, formatINR, formatNumberIN } from '@/utils/formatters';
 
 interface StoredCurrencyForm {
   amountA: number;
@@ -45,7 +45,6 @@ export const CurrencyConverter: React.FC = () => {
 
   const [snapshot, setSnapshot] = useState<FrankfurterRateSnapshot | null>(null);
   const [rateStatus, setRateStatus] = useState<'offline' | 'loading' | 'live' | 'error'>('offline');
-  const [currencySearch, setCurrencySearch] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -122,29 +121,21 @@ export const CurrencyConverter: React.FC = () => {
   );
 
   const { popularOptions, otherOptions } = useMemo(() => {
-    const query = currencySearch.trim().toLowerCase();
-    const matches = (c: FxCurrencyMeta) =>
-      !query ||
-      c.code.toLowerCase().includes(query) ||
-      c.name.toLowerCase().includes(query) ||
-      c.code === form.currencyA ||
-      c.code === form.currencyB;
-
     const popularSet = new Set(POPULAR_CURRENCY_CODES);
     const popular: FxCurrencyMeta[] = [];
     const others: FxCurrencyMeta[] = [];
 
     for (const code of POPULAR_CURRENCY_CODES) {
       const found = activeCurrencies.find((c) => c.code === code);
-      if (found && matches(found)) popular.push(found);
+      if (found) popular.push(found);
     }
     for (const c of activeCurrencies) {
-      if (!popularSet.has(c.code) && matches(c)) {
+      if (!popularSet.has(c.code)) {
         others.push(c);
       }
     }
     return { popularOptions: popular, otherOptions: others };
-  }, [activeCurrencies, currencySearch, form.currencyA, form.currencyB]);
+  }, [activeCurrencies]);
 
   const referenceRate = useMemo(
     () => getCrossRateFromMap(form.currencyA, form.currencyB, activeRatesMap),
@@ -155,7 +146,6 @@ export const CurrencyConverter: React.FC = () => {
     form.manualRate !== null && form.manualRate > 0 ? form.manualRate : referenceRate;
   const effectiveRateAToB = appliedBaseRate * Math.max(0.000001, 1 - Math.max(0, form.bankMarkupPercent) / 100);
 
-  // Bidirectional calculation: editing Side A updates Side B, editing Side B updates Side A
   const valueA = useMemo(() => {
     if (form.activeSide === 'A') return form.amountA;
     return effectiveRateAToB > 0 ? Number((form.amountBInput / effectiveRateAToB).toFixed(4)) : 0;
@@ -179,12 +169,6 @@ export const CurrencyConverter: React.FC = () => {
     [valueA, form.currencyA, form.currencyB, appliedBaseRate, form.bankMarkupPercent, activeRatesMap]
   );
 
-  const metaA =
-    activeCurrencies.find((c) => c.code === form.currencyA) ?? {
-      code: form.currencyA,
-      name: form.currencyA,
-      symbol: `${form.currencyA} `,
-    };
   const metaB =
     activeCurrencies.find((c) => c.code === form.currencyB) ?? {
       code: form.currencyB,
@@ -224,7 +208,6 @@ export const CurrencyConverter: React.FC = () => {
     }));
   };
 
-  // Fixed "₹1,000 in Popular Currencies" grid
   const popularInrConversions = useMemo(() => {
     return POPULAR_FROM_INR_CODES.filter((code) => Boolean(activeRatesMap[code])).map((code) => {
       const meta =
@@ -253,11 +236,24 @@ export const CurrencyConverter: React.FC = () => {
 
   return (
     <section className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Bidirectional Converter Card */}
-        <div className="lg:col-span-7 min-w-0 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-5">
-          {/* Action Bar (Highlighted title & subtitle stripped) */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Bidirectional Converter Card (Full Width) */}
+      <div className="bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-slate-600 dark:text-slate-400 tabular-nums">
+              {rateStatus === 'loading' && 'Syncing reference rates...'}
+              {rateStatus === 'live' && snapshot && `Reference Rate: ${formatDateIN(snapshot.date)}`}
+              {(rateStatus === 'offline' || rateStatus === 'error') && 'Reference Rate: Offline Preset'}
+            </p>
+            <button
+              type="button"
+              onClick={resetForm}
+              className="shrink-0 text-sm font-semibold text-brand-700 dark:text-orange-400 hover:underline"
+            >
+              Reset
+            </button>
+          </div>
+          <div>
             <button
               type="button"
               onClick={handleRefreshRates}
@@ -266,266 +262,197 @@ export const CurrencyConverter: React.FC = () => {
             >
               {rateStatus === 'loading' ? 'Refreshing...' : '↻ Refresh Rates'}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCurrencySearch('');
-                resetForm();
-              }}
-              className="text-sm font-semibold text-brand-700 dark:text-orange-400 hover:underline"
-            >
-              Reset
-            </button>
           </div>
+        </div>
 
-          {/* Search Filter for 160+ Currencies */}
+        {/* Side A: Currency + Editable Amount */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 items-end gap-4 p-4 rounded-xl bg-brand-50/50 dark:bg-slate-900/70 border border-orange-200/70 dark:border-slate-700">
+          <div className="min-w-0">
+            <label htmlFor="cc-from" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
+              Currency 1
+            </label>
+            <select
+              id="cc-from"
+              value={form.currencyA}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, currencyA: e.target.value, manualRate: null, activeSide: 'A' }))
+              }
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
+            >
+              {popularOptions.length > 0 && (
+                <optgroup label="Popular Currencies">
+                  {popularOptions.map((c) => (
+                    <option key={`a-pop-${c.code}`} value={c.code}>
+                      {c.code} – {c.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {otherOptions.length > 0 && (
+                <optgroup label="All Currencies">
+                  {otherOptions.map((c) => (
+                    <option key={`a-all-${c.code}`} value={c.code}>
+                      {c.code} – {c.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </div>
           <div>
-            <label htmlFor="cc-search" className="sr-only">Filter Currencies</label>
+            <label htmlFor="cc-amount-a" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
+              Amount ({form.currencyA})
+            </label>
             <input
-              id="cc-search"
-              type="search"
-              placeholder="Search currency by code or name (e.g., INR, USD, THB, AED)..."
-              value={currencySearch}
-              onChange={(e) => setCurrencySearch(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-brand-50/40 dark:bg-slate-900 px-3.5 py-2 text-slate-900 dark:text-white focus:border-brand-600 outline-none"
+              id="cc-amount-a"
+              type="number"
+              min={0}
+              step="any"
+              value={valueA}
+              onChange={(e) => handleAmountAChange(Number(e.target.value))}
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3.5 py-2.5 tabular-nums font-bold text-slate-900 dark:text-white focus:border-brand-600 outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Swap Button */}
+        <div className="flex justify-center -my-2">
+          <button
+            type="button"
+            onClick={handleSwap}
+            aria-label="Swap Currencies"
+            className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-sm transition-colors"
+          >
+            ⇅ Swap
+          </button>
+        </div>
+
+        {/* Side B: Currency + Editable Amount */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 items-end gap-4 p-4 rounded-xl bg-brand-50/50 dark:bg-slate-900/70 border border-orange-200/70 dark:border-slate-700">
+          <div className="min-w-0">
+            <label htmlFor="cc-to" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
+              Currency 2
+            </label>
+            <select
+              id="cc-to"
+              value={form.currencyB}
+              onChange={(e) =>
+                setForm((prev) => ({ ...prev, currencyB: e.target.value, manualRate: null, activeSide: 'A' }))
+              }
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
+            >
+              {popularOptions.length > 0 && (
+                <optgroup label="Popular Currencies">
+                  {popularOptions.map((c) => (
+                    <option key={`b-pop-${c.code}`} value={c.code}>
+                      {c.code} – {c.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {otherOptions.length > 0 && (
+                <optgroup label="All Currencies">
+                  {otherOptions.map((c) => (
+                    <option key={`b-all-${c.code}`} value={c.code}>
+                      {c.code} – {c.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="cc-amount-b" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
+              Amount ({form.currencyB})
+            </label>
+            <input
+              id="cc-amount-b"
+              type="number"
+              min={0}
+              step="any"
+              value={valueB}
+              onChange={(e) => handleAmountBChange(Number(e.target.value))}
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3.5 py-2.5 tabular-nums font-bold text-slate-900 dark:text-white focus:border-brand-600 outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Editable Exchange Rate + Bank FX Markup */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 items-end gap-4 pt-2 border-t border-orange-100 dark:border-slate-700">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label htmlFor="cc-rate" className="font-semibold text-slate-700 dark:text-slate-200">
+                Rate (1 {form.currencyA} = {form.currencyB})
+              </label>
+              {form.manualRate !== null && (
+                <button
+                  type="button"
+                  onClick={() => setForm((prev) => ({ ...prev, manualRate: null }))}
+                  className="text-sm font-semibold text-brand-700 dark:text-orange-400 hover:underline"
+                >
+                  Use Reference
+                </button>
+              )}
+            </div>
+            <input
+              id="cc-rate"
+              type="number"
+              min={0.000001}
+              step="any"
+              value={displayedRateInput}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  manualRate: Math.max(0.000001, Number(e.target.value)),
+                }))
+              }
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-brand-50/40 dark:bg-slate-900 px-3 py-2.5 tabular-nums font-semibold"
             />
           </div>
 
-          {/* Side A: Currency + Editable Amount */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-brand-50/50 dark:bg-slate-900/70 border border-orange-200/70 dark:border-slate-700">
-            <div className="min-w-0">
-              <label htmlFor="cc-from" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                Currency 1
-              </label>
-              <select
-                id="cc-from"
-                value={form.currencyA}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, currencyA: e.target.value, manualRate: null, activeSide: 'A' }))
-                }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
-              >
-                {popularOptions.length > 0 && (
-                  <optgroup label="Popular Currencies">
-                    {popularOptions.map((c) => (
-                      <option key={`a-pop-${c.code}`} value={c.code}>
-                        {c.code} – {c.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {otherOptions.length > 0 && (
-                  <optgroup label="All Currencies">
-                    {otherOptions.map((c) => (
-                      <option key={`a-all-${c.code}`} value={c.code}>
-                        {c.code} – {c.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="cc-amount-a" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                Amount ({form.currencyA})
-              </label>
-              <input
-                id="cc-amount-a"
-                type="number"
-                min={0}
-                step="any"
-                value={valueA}
-                onChange={(e) => handleAmountAChange(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3.5 py-2.5 tabular-nums font-bold text-slate-900 dark:text-white focus:border-brand-600 outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Swap Button */}
-          <div className="flex justify-center -my-2">
-            <button
-              type="button"
-              onClick={handleSwap}
-              aria-label="Swap Currencies"
-              className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-sm transition-colors"
-            >
-              ⇅ Swap
-            </button>
-          </div>
-
-          {/* Side B: Currency + Editable Amount (updates Side A vice versa) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-brand-50/50 dark:bg-slate-900/70 border border-orange-200/70 dark:border-slate-700">
-            <div className="min-w-0">
-              <label htmlFor="cc-to" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                Currency 2
-              </label>
-              <select
-                id="cc-to"
-                value={form.currencyB}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, currencyB: e.target.value, manualRate: null, activeSide: 'A' }))
-                }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
-              >
-                {popularOptions.length > 0 && (
-                  <optgroup label="Popular Currencies">
-                    {popularOptions.map((c) => (
-                      <option key={`b-pop-${c.code}`} value={c.code}>
-                        {c.code} – {c.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {otherOptions.length > 0 && (
-                  <optgroup label="All Currencies">
-                    {otherOptions.map((c) => (
-                      <option key={`b-all-${c.code}`} value={c.code}>
-                        {c.code} – {c.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="cc-amount-b" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                Amount ({form.currencyB})
-              </label>
-              <input
-                id="cc-amount-b"
-                type="number"
-                min={0}
-                step="any"
-                value={valueB}
-                onChange={(e) => handleAmountBChange(Number(e.target.value))}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3.5 py-2.5 tabular-nums font-bold text-slate-900 dark:text-white focus:border-brand-600 outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Editable Exchange Rate + Bank FX Markup */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-100 dark:border-slate-700">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <label htmlFor="cc-rate" className="font-semibold text-slate-700 dark:text-slate-200">
-                  Rate (1 {form.currencyA} = {form.currencyB})
-                </label>
-                {form.manualRate !== null && (
-                  <button
-                    type="button"
-                    onClick={() => setForm((prev) => ({ ...prev, manualRate: null }))}
-                    className="text-sm font-semibold text-brand-700 dark:text-orange-400 hover:underline"
-                  >
-                    Use Reference
-                  </button>
-                )}
-              </div>
-              <input
-                id="cc-rate"
-                type="number"
-                min={0.000001}
-                step="any"
-                value={displayedRateInput}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    manualRate: Math.max(0.000001, Number(e.target.value)),
-                  }))
-                }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-brand-50/40 dark:bg-slate-900 px-3 py-2.5 tabular-nums font-semibold"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="cc-markup" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                Bank / Card FX Markup (%)
-              </label>
-              <input
-                id="cc-markup"
-                type="number"
-                min={0}
-                max={15}
-                step={0.25}
-                value={form.bankMarkupPercent}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    bankMarkupPercent: Math.max(0, Number(e.target.value)),
-                  }))
-                }
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-brand-50/40 dark:bg-slate-900 px-3 py-2.5 tabular-nums font-semibold"
-              />
-            </div>
+          <div>
+            <label htmlFor="cc-markup" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
+              Bank / Card FX Markup (%)
+            </label>
+            <input
+              id="cc-markup"
+              type="number"
+              min={0}
+              max={15}
+              step={0.25}
+              value={form.bankMarkupPercent}
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  bankMarkupPercent: Math.max(0, Number(e.target.value)),
+                }))
+              }
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-brand-50/40 dark:bg-slate-900 px-3 py-2.5 tabular-nums font-semibold"
+            />
           </div>
         </div>
 
-        {/* Right: Summary Card */}
-        <div className="lg:col-span-5 min-w-0 space-y-5">
-          <div className="bg-gradient-to-br from-brand-600 to-brand-700 text-white rounded-2xl p-6 shadow-md">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-medium text-orange-100 tabular-nums">
-                {metaA.symbol}
-                {formatNumberIN(valueA, 2)} {form.currencyA} =
-              </p>
-              <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-white/20">
-                {form.manualRate !== null
-                  ? 'Manual Rate'
-                  : snapshot
-                    ? 'Reference Rate'
-                    : 'Offline Preset'}
+        {form.bankMarkupPercent > 0 && (
+          <div className="rounded-xl bg-brand-50/70 dark:bg-slate-900 border border-orange-200/80 dark:border-slate-700 p-4 space-y-2 tabular-nums">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Bank / Card FX Spread Impact ({form.bankMarkupPercent}%)
+            </h3>
+            <div className="flex flex-wrap justify-between gap-2 text-sm">
+              <span>Reference Value (0% Markup):</span>
+              <span className="font-semibold">
+                {metaB.symbol}
+                {formatNumberIN(conversionSummary.convertedInterbank, 2)} {form.currencyB}
               </span>
             </div>
-
-            <p className="text-3xl sm:text-4xl font-extrabold tabular-nums mt-1 break-words">
-              {metaB.symbol}
-              {formatNumberIN(valueB, 2)} {form.currencyB}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/20 tabular-nums">
-              <div>
-                <p className="text-sm text-orange-100">Reference Rate</p>
-                <p className="text-base font-bold">
-                  1 {form.currencyA} = {conversionSummary.interbankRate.toFixed(4)} {form.currencyB}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-orange-100">Inverse Rate</p>
-                <p className="text-base font-bold">
-                  1 {form.currencyB} = {conversionSummary.inverseRate.toFixed(4)} {form.currencyA}
-                </p>
-              </div>
+            <div className="flex flex-wrap justify-between gap-2 text-sm font-bold text-brand-700 dark:text-orange-400">
+              <span>Hidden Markup Cost:</span>
+              <span>
+                {metaB.symbol}
+                {formatNumberIN(conversionSummary.markupLossInTarget, 2)} ({formatINR(conversionSummary.markupCostInInr)})
+              </span>
             </div>
           </div>
-
-          {form.bankMarkupPercent > 0 && (
-            <div className="bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5 shadow-sm space-y-2.5 tabular-nums">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Bank / Card FX Spread Impact ({form.bankMarkupPercent}%)
-              </h3>
-              <div className="flex flex-wrap justify-between gap-2 text-sm">
-                <span>Reference Value:</span>
-                <span className="font-semibold">
-                  {metaB.symbol}
-                  {formatNumberIN(conversionSummary.convertedInterbank, 2)} {form.currencyB}
-                </span>
-              </div>
-              <div className="flex flex-wrap justify-between gap-2 text-sm">
-                <span>After {form.bankMarkupPercent}% Markup:</span>
-                <span className="font-semibold">
-                  {metaB.symbol}
-                  {formatNumberIN(conversionSummary.convertedAfterMarkup, 2)} {form.currencyB}
-                </span>
-              </div>
-              <div className="flex flex-wrap justify-between gap-2 text-sm pt-2 border-t border-orange-100 dark:border-slate-700 font-bold text-brand-700 dark:text-orange-400">
-                <span>Hidden Markup Cost:</span>
-                <span>
-                  {metaB.symbol}
-                  {formatNumberIN(conversionSummary.markupLossInTarget, 2)} ({formatINR(conversionSummary.markupCostInInr)})
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Fixed "₹1,000 in Popular Currencies" Grid */}

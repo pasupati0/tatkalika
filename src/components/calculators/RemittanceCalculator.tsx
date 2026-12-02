@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   calculateRemittance,
   RBI_LRS_CAP_USD,
@@ -8,15 +8,34 @@ import {
   type RemittanceInput,
   type RemittancePurpose,
 } from '@/engines/remittance';
+import {
+  buildOfflineRatesMap,
+  fetchFrankfurterSnapshot,
+  FX_CACHE_STORAGE_KEY,
+  FX_CACHE_TTL_MS,
+  getCrossRateFromMap,
+  type FrankfurterRateSnapshot,
+} from '@/engines/currency';
 import { useLocalStore } from '@/hooks/useLocalStore';
-import { formatINR, formatNumberIN, formatPercent } from '@/utils/formatters';
+import { formatDateIN, formatINR, formatNumberIN, formatPercent } from '@/utils/formatters';
 
-const DEFAULT_REMIT: RemittanceInput = {
+interface StoredRemittanceForm {
+  amount: number;
+  direction: ConversionDirection;
+  currency: CurrencyCode;
+  manualInterbankRate: number | null; // null = follow Frankfurter reference rate
+  bankMarkupPercent: number;
+  wireFeeInr: number;
+  purpose: RemittancePurpose;
+  priorFyRemittanceInr: number;
+  priorFyLrsUsedUsd: number;
+}
+
+const DEFAULT_REMIT: StoredRemittanceForm = {
   amount: 15_000,
   direction: 'fx_to_inr',
   currency: 'USD',
-  interbankRateInr: 86.5,
-  usdInrRate: 86.5,
+  manualInterbankRate: null,
   bankMarkupPercent: 1.5,
   wireFeeInr: 1_000,
   purpose: 'other_lrs',
@@ -25,43 +44,175 @@ const DEFAULT_REMIT: RemittanceInput = {
 };
 
 export const RemittanceCalculator: React.FC = () => {
-  const [form, setForm, resetForm] = useLocalStore<RemittanceInput>('remittance_state', DEFAULT_REMIT);
-  const result = useMemo(() => calculateRemittance(form), [form]);
+  const [form, setForm, resetForm] = useLocalStore<StoredRemittanceForm>(
+    'remittance_state_v2',
+    DEFAULT_REMIT
+  );
+
+  const [snapshot, setSnapshot] = useState<FrankfurterRateSnapshot | null>(null);
+  const [rateStatus, setRateStatus] = useState<'offline' | 'loading' | 'live' | 'error'>('offline');
+
+  // Share the exact same Frankfurter localStorage snapshot as CurrencyConverter
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadCachedAndRefresh = async () => {
+      let cached: FrankfurterRateSnapshot | null = null;
+      try {
+        const raw = window.localStorage.getItem(FX_CACHE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as FrankfurterRateSnapshot;
+          if (parsed && parsed.rates) {
+            cached = parsed;
+            if (!cancelled) {
+              setSnapshot(parsed);
+              setRateStatus('live');
+            }
+          }
+        }
+      } catch {
+        // Ignore corrupted cache
+      }
+
+      const isFresh = cached && Date.now() - cached.fetchedAt < FX_CACHE_TTL_MS;
+      if (isFresh) return;
+
+      if (!cancelled) setRateStatus('loading');
+      try {
+        const fresh = await fetchFrankfurterSnapshot();
+        if (cancelled) return;
+        setSnapshot(fresh);
+        setRateStatus('live');
+        try {
+          window.localStorage.setItem(FX_CACHE_STORAGE_KEY, JSON.stringify(fresh));
+        } catch {
+          // Ignore quota errors
+        }
+      } catch {
+        if (!cancelled) {
+          setRateStatus(cached ? 'live' : 'error');
+        }
+      }
+    };
+
+    loadCachedAndRefresh();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleRefreshRates = async () => {
+    setRateStatus('loading');
+    try {
+      const fresh = await fetchFrankfurterSnapshot();
+      setSnapshot(fresh);
+      setRateStatus('live');
+      try {
+        window.localStorage.setItem(FX_CACHE_STORAGE_KEY, JSON.stringify(fresh));
+      } catch {
+        // Ignore quota errors
+      }
+    } catch {
+      setRateStatus(snapshot ? 'live' : 'error');
+    }
+  };
+
+  const activeRatesMap = useMemo(
+    () => (snapshot?.rates ? snapshot.rates : buildOfflineRatesMap()),
+    [snapshot]
+  );
+
+  const referenceInterbankRate = useMemo(
+    () => getCrossRateFromMap(form.currency, 'INR', activeRatesMap),
+    [form.currency, activeRatesMap]
+  );
+
+  const referenceUsdInrRate = useMemo(
+    () => getCrossRateFromMap('USD', 'INR', activeRatesMap),
+    [activeRatesMap]
+  );
+
+  const effectiveInterbankRate =
+    form.manualInterbankRate !== null && form.manualInterbankRate > 0
+      ? form.manualInterbankRate
+      : referenceInterbankRate;
+
+  const effectiveUsdRate =
+    form.currency === 'USD' && form.manualInterbankRate !== null && form.manualInterbankRate > 0
+      ? form.manualInterbankRate
+      : referenceUsdInrRate;
+
+  const engineInput: RemittanceInput = useMemo(
+    () => ({
+      amount: form.amount,
+      direction: form.direction,
+      currency: form.currency,
+      interbankRateInr: effectiveInterbankRate,
+      usdInrRate: effectiveUsdRate,
+      bankMarkupPercent: form.bankMarkupPercent,
+      wireFeeInr: form.wireFeeInr,
+      purpose: form.purpose,
+      priorFyRemittanceInr: form.priorFyRemittanceInr,
+      priorFyLrsUsedUsd: form.priorFyLrsUsedUsd,
+    }),
+    [form, effectiveInterbankRate, effectiveUsdRate]
+  );
+
+  const result = useMemo(() => calculateRemittance(engineInput), [engineInput]);
 
   const currencyMeta =
     SUPPORTED_CURRENCIES.find((c) => c.code === form.currency) ?? SUPPORTED_CURRENCIES[0];
 
-  const update = <K extends keyof RemittanceInput>(key: K, val: RemittanceInput[K]) => {
+  const update = <K extends keyof StoredRemittanceForm>(key: K, val: StoredRemittanceForm[K]) => {
     setForm((prev) => ({ ...prev, [key]: val }));
   };
 
   const handleCurrencyChange = (code: CurrencyCode) => {
-    const meta = SUPPORTED_CURRENCIES.find((c) => c.code === code) ?? SUPPORTED_CURRENCIES[0];
     setForm((prev) => ({
       ...prev,
       currency: code,
-      interbankRateInr: meta.defaultInrRate,
-      usdInrRate: code === 'USD' ? meta.defaultInrRate : prev.usdInrRate,
+      manualInterbankRate: null,
     }));
   };
 
   const lrsPercentUsed = Math.min(100, (result.totalFyLrsUsedUsd / RBI_LRS_CAP_USD) * 100);
+  const displayedRateInput =
+    form.manualInterbankRate !== null
+      ? form.manualInterbankRate
+      : Number(referenceInterbankRate.toFixed(4));
 
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Inputs */}
       <div className="lg:col-span-7 min-w-0 bg-white dark:bg-surface-cardDark rounded-2xl border border-orange-200/80 dark:border-slate-700 p-5 sm:p-6 shadow-sm space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            Outward Remittance &amp; LRS Details
-          </h2>
-          <button
-            type="button"
-            onClick={resetForm}
-            className="text-sm font-semibold text-brand-700 dark:text-orange-400 hover:underline"
-          >
-            Reset
-          </button>
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              Outward Remittance &amp; LRS Details
+            </h2>
+            <button
+              type="button"
+              onClick={resetForm}
+              className="shrink-0 text-sm font-semibold text-brand-700 dark:text-orange-400 hover:underline"
+            >
+              Reset
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-slate-600 dark:text-slate-400 tabular-nums">
+              {rateStatus === 'loading' && 'Syncing reference rates...'}
+              {rateStatus === 'live' && snapshot && `Reference Rate: ${formatDateIN(snapshot.date)}`}
+              {(rateStatus === 'offline' || rateStatus === 'error') && 'Reference Rate: Offline Preset'}
+            </p>
+            <button
+              type="button"
+              onClick={handleRefreshRates}
+              disabled={rateStatus === 'loading'}
+              className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-brand-50 dark:bg-slate-800 text-brand-700 dark:text-orange-300 border border-orange-200 dark:border-slate-700 hover:bg-orange-100 dark:hover:bg-slate-700 disabled:opacity-60 transition-colors"
+            >
+              {rateStatus === 'loading' ? 'Refreshing...' : '↻ Refresh Rates'}
+            </button>
+          </div>
         </div>
 
         {/* Direction Toggle */}
@@ -82,7 +233,7 @@ export const RemittanceCalculator: React.FC = () => {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="rem-cur" className="block font-semibold mb-1">Destination Currency</label>
             <select
@@ -114,18 +265,29 @@ export const RemittanceCalculator: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid items-end grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label htmlFor="rem-rate" className="block font-semibold mb-1">
-              Interbank Rate (1 {form.currency} = ₹)
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
+              <label htmlFor="rem-rate" className="font-semibold">
+                Interbank Rate (1 {form.currency} = ₹)
+              </label>
+              {form.manualInterbankRate !== null && (
+                <button
+                  type="button"
+                  onClick={() => update('manualInterbankRate', null)}
+                  className="text-sm font-semibold text-brand-700 dark:text-orange-400 hover:underline"
+                >
+                  Use Ref
+                </button>
+              )}
+            </div>
             <input
               id="rem-rate"
               type="number"
               min={0.1}
               step={0.05}
-              value={form.interbankRateInr}
-              onChange={(e) => update('interbankRateInr', Math.max(0.1, Number(e.target.value)))}
+              value={displayedRateInput}
+              onChange={(e) => update('manualInterbankRate', Math.max(0.1, Number(e.target.value)))}
               className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-brand-50/40 dark:bg-slate-900 px-3 py-2 tabular-nums font-semibold"
             />
           </div>
@@ -175,7 +337,7 @@ export const RemittanceCalculator: React.FC = () => {
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="rem-prior-inr" className="block font-semibold mb-1">
                 Prior FY LRS Remitted (INR — for ₹10L TCS threshold)

@@ -275,7 +275,7 @@ export const EmiCalculator: React.FC = () => {
               </div>
 
               {/* Processing Fee + 18% GST */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-100 dark:border-slate-700">
+              <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-100 dark:border-slate-700">
                 <div>
                   <label htmlFor="emi-pf-type" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                     Processing Fee Basis
@@ -319,7 +319,7 @@ export const EmiCalculator: React.FC = () => {
 
                 {showAdvanced && (
                   <div className="mt-3 space-y-4 bg-brand-50/60 dark:bg-slate-900/60 p-4 rounded-xl border border-orange-200/70 dark:border-slate-700">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="emi-lump" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                           Lump-Sum Part Prepayment (₹)
@@ -350,7 +350,7 @@ export const EmiCalculator: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="emi-rec" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                           Recurring Extra Prepayment (₹)
@@ -381,7 +381,7 @@ export const EmiCalculator: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-200/60 dark:border-slate-700">
+                    <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-200/60 dark:border-slate-700">
                       <div>
                         <label htmlFor="emi-reset-m" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                           Rate Reset Month (0 = Off)
@@ -678,7 +678,7 @@ export const EmiCalculator: React.FC = () => {
               </div>
 
               {/* Bank Processing Fee */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-100 dark:border-slate-700">
+              <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-orange-100 dark:border-slate-700">
                 <div>
                   <label htmlFor="nc-pf-type" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                     Bank Processing Fee Type

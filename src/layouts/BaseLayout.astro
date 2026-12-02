@@ -1,9 +1,11 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '@/styles/global.css';
 import SeoHead, { type BreadcrumbItem, type FaqEntry } from '@/components/seo/SeoHead.astro';
 import ShowcaseSlot from '@/components/showcase/ShowcaseSlot.astro';
 import { CALCULATOR_TOOLS } from '@/config/toolsConfig';
 import { DataVaultControls } from '@/components/common/DataVaultModal';
+import CommunityFeedbackModal from '@/components/common/CommunityFeedbackModal.astro';
 
 interface Props {
   title: string;
@@ -12,6 +14,7 @@ interface Props {
   breadcrumbs?: BreadcrumbItem[];
   faqs?: FaqEntry[];
   showSidebar?: boolean;
+  noindex?: boolean;
 }
 
 const {
@@ -21,6 +24,7 @@ const {
   breadcrumbs = [],
   faqs = [],
   showSidebar = true,
+  noindex = false,
 } = Astro.props;
 ---
 
@@ -31,29 +35,38 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#EA580C" />
+    <ClientRouter />
     <SeoHead
       title={title}
       description={description}
       canonicalPath={canonicalPath}
       breadcrumbs={breadcrumbs}
       faqs={faqs}
+      noindex={noindex}
     />
-    <!-- Flash-free inline theme script to prevent Dark/Light FOUC -->
+    <!-- Flash-free inline theme script + Astro ClientRouter swap preservation -->
     <script is:inline>
       (function () {
-        try {
-          var stored = localStorage.getItem('ganaka_v1_theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (stored === 'dark' || (!stored && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-        } catch (e) {}
+        function applyTheme() {
+          try {
+            var stored = localStorage.getItem('ganaka_v1_theme');
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) {
+              document.documentElement.classList.add('dark');
+            } else {
+              document.documentElement.classList.remove('dark');
+            }
+          } catch (e) {}
+        }
+        applyTheme();
+        if (!window.__gmkThemeSwapBound) {
+          window.__gmkThemeSwapBound = true;
+          document.addEventListener('astro:after-swap', applyTheme);
+        }
       })();
     </script>
   </head>
-  <body class="min-h-screen flex flex-col bg-brand-50 text-slate-900 dark:bg-surface-dark dark:text-slate-100 transition-colors">
+  <body class="min-h-screen flex flex-col bg-brand-50 text-slate-900 dark:bg-surface-dark dark:text-slate-100 transition-colors overflow-x-hidden">
     <!-- Top Fintech Header -->
     <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-orange-200/80 dark:border-slate-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -87,9 +100,10 @@ const {
         </div>
 
         <!-- Quick-Switcher Navigation Bar -->
-        <nav aria-label="Calculator Quick Switcher" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 -mx-1 px-1">
+        <nav id="ganaka-quick-nav" aria-label="Calculator Quick Switcher" class="ganaka-nav-scroll flex items-center gap-1.5 overflow-x-auto pb-2 -mx-1 px-1">
           <a
             href="/"
+            aria-current={canonicalPath === '/' ? 'page' : undefined}
             class:list={[
               'shrink-0 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors',
               canonicalPath === '/'
@@ -102,6 +116,7 @@ const {
           {CALCULATOR_TOOLS.map((tool) => (
             <a
               href={tool.href}
+              aria-current={canonicalPath === tool.href ? 'page' : undefined}
               class:list={[
                 'shrink-0 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors',
                 canonicalPath === tool.href
@@ -123,28 +138,37 @@ const {
       </span>
     </div>
 
-    <!-- Top Showcase Slot (Zero-CLS Leaderboard) -->
-    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <!-- Top Showcase Slot (Persistent across routes, IAB: 320x100 mobile / 728x90 tablet / 970x90 desktop) -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 flex justify-center">
       <ShowcaseSlot placement="top-strip" currentRoute={canonicalPath} />
     </div>
 
-    <!-- Central Workspace + Optional Sticky Desktop Sidebar -->
+    <!-- Central Workspace + Sticky Sidebar (Visible on Tablets md: 160x600 & Desktops xl: 300x600; Hidden on Mobile) -->
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
-      <div class:list={[showSidebar ? 'grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start' : '']}>
+      <div
+        class:list={[
+          showSidebar
+            ? 'grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_160px] xl:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start'
+            : '',
+        ]}
+      >
         <main id="main-content" class="min-w-0">
           <slot />
         </main>
 
         {showSidebar && (
-          <aside aria-label="Featured Sidebar Panel" class="xl:sticky xl:top-32 space-y-4">
+          <aside
+            aria-label="Featured Sidebar Panel"
+            class="hidden md:block md:sticky md:top-32 space-y-4"
+          >
             <ShowcaseSlot placement="rail-panel" currentRoute={canonicalPath} />
           </aside>
         )}
       </div>
     </div>
 
-    <!-- Bottom Showcase Slot -->
-    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+    <!-- Bottom Showcase Slot (Persistent across routes, IAB: 300x250 mobile / 728x90 tablet / 970x90 desktop) -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 flex justify-center">
       <ShowcaseSlot placement="footer-strip" currentRoute={canonicalPath} />
     </div>
 
@@ -165,17 +189,69 @@ const {
       </div>
     </footer>
 
-    <!-- Minimal inline Theme Toggle script (0 KB React overhead) -->
+    <CommunityFeedbackModal />
+
+    <!-- Delegated Theme Toggle listener (works seamlessly across Astro ClientRouter transitions) -->
     <script is:inline>
       (function () {
-        var btn = document.getElementById('ganaka-theme-toggle');
-        if (!btn) return;
-        btn.addEventListener('click', function () {
+        if (window.__gmkThemeClickBound) return;
+        window.__gmkThemeClickBound = true;
+        document.addEventListener('click', function (e) {
+          var target = e.target && e.target.closest ? e.target.closest('#ganaka-theme-toggle') : null;
+          if (!target) return;
           var isDark = document.documentElement.classList.toggle('dark');
           try {
             localStorage.setItem('ganaka_v1_theme', isDark ? 'dark' : 'light');
-          } catch (e) {}
+          } catch (err) {}
         });
+      })();
+    </script>
+
+    <!-- Preserve Quick-Switcher Nav scroll position & keep active tool visible across routes -->
+    <script is:inline>
+      (function () {
+        var NAV_SCROLL_KEY = 'ganaka_v1_nav_scroll';
+
+        function saveNavScroll() {
+          var nav = document.getElementById('ganaka-quick-nav');
+          if (!nav) return;
+          try {
+            sessionStorage.setItem(NAV_SCROLL_KEY, String(nav.scrollLeft));
+          } catch (e) {}
+        }
+
+        function restoreNavScroll() {
+          var nav = document.getElementById('ganaka-quick-nav');
+          if (!nav) return;
+          try {
+            var saved = sessionStorage.getItem(NAV_SCROLL_KEY);
+            if (saved !== null) {
+              nav.scrollLeft = Number(saved) || 0;
+            }
+          } catch (e) {}
+
+          var active = nav.querySelector('[aria-current="page"]');
+          if (active && typeof active.scrollIntoView === 'function') {
+            var navRect = nav.getBoundingClientRect();
+            var actRect = active.getBoundingClientRect();
+            if (actRect.left < navRect.left || actRect.right > navRect.right) {
+              active.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+              saveNavScroll();
+            }
+          }
+
+          if (!nav.__gmkScrollBound) {
+            nav.__gmkScrollBound = true;
+            nav.addEventListener('scroll', saveNavScroll, { passive: true });
+          }
+        }
+
+        restoreNavScroll();
+        if (!window.__gmkNavSwapBound) {
+          window.__gmkNavSwapBound = true;
+          document.addEventListener('astro:before-swap', saveNavScroll);
+          document.addEventListener('astro:after-swap', restoreNavScroll);
+        }
       })();
     </script>
   </body>

@@ -172,7 +172,7 @@ export const GstCalculator: React.FC = () => {
           </div>
 
           {supplyMode === 'inter' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div className="grid items-end grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div>
                 <label htmlFor="gst-origin" className="block font-semibold text-slate-700 dark:text-slate-200 mb-1">
                   Supplier State / UT (Origin)
